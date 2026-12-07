@@ -1,12 +1,12 @@
 {
- "name": "نمایشگر نقشه",
- "short_name": "نمایشگر نقشه",
+ "name": "IDCAD",
+ "short_name": "IDCAD",
  "start_url": "./index.html",
  "scope": "./",
  "display": "standalone",
  "orientation": "any",
- "background_color": "#14171c",
- "theme_color": "#14171c",
+ "background_color": "#000000",
+ "theme_color": "#000000",
  "lang": "fa",
  "dir": "rtl",
  "icons": [

@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>نمایشگر نقشه</title>
+<title>IDCAD</title>
 <meta name="theme-color" content="#14171c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="نمایشگر نقشه">
+<meta name="apple-mobile-web-app-title" content="IDCAD">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -55,9 +55,10 @@ button:disabled{opacity:.4}
 select{font:inherit;background:#12161b;color:var(--tx);border:1px solid var(--line);border-radius:var(--r);padding:6px}
 input[type=text],input[type=number]{font:inherit;font-size:16px;background:#12161b;color:var(--tx);border:1px solid var(--line);border-radius:var(--r);padding:8px;width:100%;direction:rtl}
 .fl{display:flex;gap:8px;align-items:center;margin-top:8px}.fl label{color:var(--mut);white-space:nowrap}
-#brand{width:96px;height:96px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.5))}
+#brand{width:112px;height:112px;border-radius:24px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.5))}
 .ver{color:var(--mut);font-size:12px;line-height:1.9;padding-top:8px}
-#chips{position:absolute;right:8px;bottom:8px;display:flex;gap:6px}
+#chips{position:absolute;right:8px;bottom:8px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 76px)}
+#chips button[data-c=em]{display:none}#chips.tx button[data-c=em]{display:inline-block}
 #chips button{padding:5px 11px;font-size:12px;border-radius:calc(var(--r)*1.7);background:rgba(30,35,43,.92)}
 #chips button.on{background:var(--ok);color:#04210f;border-color:var(--ok);font-weight:700}
 #sub{display:none;overflow-x:auto;background:#232b36;border-top:1px solid var(--line);scrollbar-width:none}
@@ -127,6 +128,9 @@ i svg,#top button svg{width:22px;height:22px;display:block;margin:0 auto}
 #wel::before{content:'';position:absolute;top:-9px;right:34px;width:16px;height:16px;background:#1f2b3a;border-left:1px solid #3f9cff;border-top:1px solid #3f9cff;transform:rotate(45deg)}
 #wel ol{margin:6px 0 10px;padding-right:20px}
 #wel button{width:100%}
+
+*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,select,.sel,[contenteditable]{-webkit-user-select:text;user-select:text}
 </style>
 </head>
 <body>
@@ -148,40 +152,11 @@ i svg,#top button svg{width:22px;height:22px;display:block;margin:0 auto}
       <button id="bIn">＋</button>
       <button id="bOut">−</button>
     </div>
-    <div id="chips"><button data-c="snap">اسنپ</button><button data-c="ortho">عمود</button><button data-c="lw">ضخامت خط</button></div>
+    <div id="chips"><button data-c="snap">اسنپ</button><button data-c="ortho">عمود</button><button data-c="lw">ضخامت خط</button><button data-c="rep">تکرار</button><button data-c="ask">پرسش انتخاب</button><button data-c="em">انتخاب حد</button><button data-c="dcol" title="رنگ ترسیم"><i style="display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-2px;margin-left:5px;border:1px solid #fff8"></i>رنگ</button></div>
     <div id="empty">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" id="brand">
-<defs>
-<linearGradient id="Zbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a2260"/><stop offset=".55" stop-color="#141638"/><stop offset="1" stop-color="#060713"/></linearGradient>
-<radialGradient id="Zhl" cx=".5" cy=".55" r=".6"><stop offset="0" stop-color="#7a6bff" stop-opacity=".35"/><stop offset="1" stop-color="#7a6bff" stop-opacity="0"/></radialGradient>
-<radialGradient id="Zsp" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#9fd0ff"/></radialGradient>
-<pattern id="Zgr" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#a79bff" stroke-opacity=".09" stroke-width="1.5"/></pattern>
-<filter id="Zgl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-</defs>
-<rect width="512" height="512" rx="112" fill="url(#Zbg)"/><rect width="512" height="512" rx="112" fill="url(#Zhl)"/><rect width="512" height="512" rx="112" fill="url(#Zgr)"/>
-<rect x="1.5" y="1.5" width="509" height="509" rx="110" fill="none" stroke="#ffffff" stroke-opacity=".16" stroke-width="3"/>
-<g transform="translate(256 262) scale(1.0) translate(-256 -262)">
-<g stroke="#8fb4ff" stroke-opacity=".38" stroke-width="2.5" fill="none">
-<polygon points="256,300 382,373 256,446 130,373" fill="#7a9bff" fill-opacity=".1" stroke-opacity=".55" stroke-width="3.5"/>
-<path d="M287.5,318.2L161.5,391.2M319,336.5L193,409.5M350.5,354.8L224.5,427.8"/>
-<path d="M224.5,318.2L350.5,391.2M193,336.5L319,409.5M161.5,354.8L287.5,427.8"/>
-</g>
-<g filter="url(#Zgl)" stroke-width="11" stroke-linecap="round">
-<path d="M256 300V140" stroke="#4da3ff"/><polygon points="256,110 241,142 271,142" fill="#4da3ff" stroke="none"/>
-<path d="M256 300L388 376" stroke="#ff5a5f"/><polygon points="414,391 380,389 395,363" fill="#ff5a5f" stroke="none"/>
-<path d="M256 300L124 376" stroke="#3ddc84"/><polygon points="98,391 117,363 132,389" fill="#3ddc84" stroke="none"/>
-</g>
-<g filter="url(#Zgl)">
-<circle cx="256" cy="300" r="46" fill="none" stroke="#ffd23f" stroke-width="4.5"/>
-<path d="M190 300H212M300 300H322" stroke="#ffd23f" stroke-width="4.5" stroke-linecap="round"/>
-<circle cx="256" cy="300" r="20" fill="url(#Zsp)"/>
-</g>
-<g font-family="DejaVu Sans,Arial,sans-serif" font-weight="700" font-size="36" text-anchor="middle">
-<text x="256" y="92" fill="#4da3ff">Z</text><text x="436" y="412" fill="#ff5a5f">X</text><text x="76" y="412" fill="#3ddc84">Y</text>
-</g>
-</g></svg>
-      <b>نمایشگر نقشه</b>
-      <div>فایل <span dir="ltr">DXF</span> را از حافظه گوشی انتخاب کنید.<br>فایل <span dir="ltr">DWG</span> را ابتدا باید به <span dir="ltr">DXF</span> تبدیل کنید.</div>
+      <img id="brand" alt="IDCAD" src="data:image/jpeg;base64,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">
+      <b dir="ltr">IDCAD</b>
+      <div>فایل <span dir="ltr">DXF</span> یا <span dir="ltr">DWG</span> را از حافظه گوشی انتخاب کنید.<br>فایل <span dir="ltr">DWG</span> خودکار به <span dir="ltr">DXF</span> تبدیل می‌شود.</div>
       <button class="pri" id="bOpen2">📂 انتخاب فایل</button>
       <button id="bDemo">نمونه‌ی آزمایشی</button>
       <div id="saved"></div>
@@ -252,11 +227,11 @@ function parseDXF(text){
   const gs=(it,c)=>{for(let k=it.s;k<it.e;k++)if(codes[k]===c)return vals[k];return undefined};
   const gf=(it,c,d)=>{const v=gs(it,c);if(v===undefined)return d;const x=parseFloat(v);return isNaN(x)?d:x};
   const layers={};
-  const getLayer=n=>layers[n]||(layers[n]={name:n,color:0xffffff,on:true,count:0});
+  const getLayer=n=>layers[n]||(layers[n]={name:n,color:0xffffff,on:!(/^defpoints$/i.test(n)&&!S.showDef),count:0});
   for(const it of items.TABLES){if(it.t!=='LAYER')continue;
     const L=getLayer((gs(it,2)||'0').trim()),aci=gf(it,62,7),fl=gf(it,70,0),tc=gs(it,420);
     L.color=tc!==undefined?(parseInt(tc)&0xffffff):aciRGB(Math.abs(aci));
-    L.on=aci>=0&&!(fl&1);L.lw=gf(it,370,-3);}
+    L.on=aci>=0&&!(fl&1);L.lw=gf(it,370,-3);if(/^defpoints$/i.test(L.name)&&!S.showDef)L.on=false;}
   const blocks={};let cb=null;
   for(const it of items.BLOCKS){
     if(it.t==='BLOCK'){cb={name:(gs(it,2)||'').trim(),bx:gf(it,10,0),by:gf(it,20,0),items:[]};blocks[cb.name]=cb}
@@ -413,8 +388,8 @@ const $=id=>document.getElementById(id);
 const cv=$('cv');let g=cv.getContext('2d');
 let W=0,H=0,dpr=1,DB=null,fileName='—';
 const view={cx:0,cy:0,s:1};
-const APP_VER='1.5.0';
-const S={dec:3,snap:true,snapE:true,snapM:true,snapC:true,dark:true,ortho:false,lw:false,font:'naz',lat:'sans',ptxt:'normal',minTxt:8,mode:'edit',dlm:'auto',dom:'auto',pmin:false,idq:true,cbg:true,lps:'m',lpz:6,snapPt:true,snapP:true,snapX:true,snapQ:true,snapN:false};
+const APP_VER='1.6.0';
+const S={dec:3,snap:true,snapE:true,snapM:true,snapC:true,dark:true,ortho:false,lw:false,font:'naz',lat:'sans',ptxt:'normal',minTxt:8,mode:'edit',dlm:'auto',dom:'auto',pmin:false,idq:true,cbg:true,lps:'m',lpz:6,snapPt:true,snapP:true,snapX:true,snapQ:true,snapN:false,cint:1,showDef:false,showPts:true,txm:'fixed',txf:11,rep:false,ask:true,dcol:0xffa500};
 const FONTS={naz:'نازنین',nazb:'نازنین پررنگ',titr:'تیتر',lotus:'لوتوس',zar:'زر',yagut:'یاقوت',mitra:'میترا',traffic:'ترافیک',sys:'فونت سیستم'};
 const LATS={sans:'بدون سر (ساده)',serif:'سریف (کتابی)',mono:'هم‌عرض',cur:'دست‌نویس'};const LATF={sans:"Tahoma,'DejaVu Sans',Arial,sans-serif",serif:"Georgia,'Times New Roman','DejaVu Serif',serif",mono:"Menlo,Consolas,'Courier New',monospace",cur:"'Snell Roundhand','Comic Sans MS',cursive"};
 const fontCss=k=>(k==='sys'?'':"'F_"+k+"',")+(LATF[S.lat]||LATF.sans)
@@ -428,7 +403,7 @@ let CSL=[{id:'c1',name:'ساده کنار نقطه',tpl:'X={x}\\nY={y}\\nZ={z}',
 let CI={n:1,auto:false};
 const COLS={16753920:'نارنجی',16765503:'زرد',3407769:'سبز',4171519:'آبی',16734815:'قرمز',16777215:'سفید'};
 let selSet=[],box=null,dimArc=null,GID=0,tentT=null,dragT=null,expRect=null;const aux=new Set();
-function saveCfg(){try{localStorage.setItem('mv_cfg2',JSON.stringify({S:{dec:S.dec,snap:S.snap,snapE:S.snapE,snapM:S.snapM,snapC:S.snapC,dark:S.dark,ortho:S.ortho,lw:S.lw,font:S.font,lat:S.lat,mode:S.mode,ptxt:S.ptxt,minTxt:S.minTxt,dlm:S.dlm,dom:S.dom,idq:S.idq,cbg:S.cbg,lps:S.lps,lpz:S.lpz,snapPt:S.snapPt,snapP:S.snapP,snapX:S.snapX,snapQ:S.snapQ,snapN:S.snapN},TS,tsi,DSL,dsi,CSL,csi,CI}))}catch(_){}}
+function saveCfg(){try{localStorage.setItem('mv_cfg2',JSON.stringify({S:{dec:S.dec,snap:S.snap,snapE:S.snapE,snapM:S.snapM,snapC:S.snapC,dark:S.dark,ortho:S.ortho,lw:S.lw,font:S.font,lat:S.lat,mode:S.mode,ptxt:S.ptxt,minTxt:S.minTxt,dlm:S.dlm,dom:S.dom,idq:S.idq,cbg:S.cbg,lps:S.lps,lpz:S.lpz,snapPt:S.snapPt,snapP:S.snapP,snapX:S.snapX,snapQ:S.snapQ,snapN:S.snapN,cint:S.cint,showDef:S.showDef,showPts:S.showPts,txm:S.txm,txf:S.txf,rep:S.rep,ask:S.ask,dcol:S.dcol},TS,tsi,DSL,dsi,CSL,csi,CI}))}catch(_){}}
 try{const c=JSON.parse(localStorage.getItem('mv_cfg2')||'null');if(c){Object.assign(S,c.S||{});if(c.TS&&c.TS.length)TS=c.TS;if(c.DSL&&c.DSL.length)DSL=c.DSL;if(c.CSL&&c.CSL.length)CSL=c.CSL;tsi=c.tsi|0;dsi=c.dsi|0;csi=c.csi|0;Object.assign(CI,c.CI||{})}}catch(_){}
 if(!TS[tsi])tsi=0;if(!DSL[dsi])dsi=0;if(!CSL[csi])csi=0;
 let tool='pan',pts=[],tent=null,log=[],sel=null,hover=null,prec=null,holdT=null,hist=[],selSeg=0,pickSeg=0;
@@ -436,7 +411,9 @@ const UNITS={1:'اینچ',2:'فوت',4:'mm',5:'cm',6:'m',7:'km'};
 const w2s=(x,y)=>[(x-view.cx)*view.s+W/2,H/2-(y-view.cy)*view.s];
 const s2w=(px,py)=>[(px-W/2)/view.s+view.cx,view.cy-(py-H/2)/view.s];
 const css=c=>'#'+(c&0xffffff).toString(16).padStart(6,'0');
-const dispCol=c=>{if(c===0xffffff&&!S.dark)return '#000000';if(c===0&&S.dark)return '#ffffff';return css(c)};
+const _cc=new Map();
+const dispCol=c=>{if(c===0xffffff&&!S.dark)return '#000000';if(c===0&&S.dark)return '#ffffff';const k=S.cint|0;if(!k)return css(c);const key=c*4+k;let v=_cc.get(key);if(v)return v;
+  const r=(c>>16)&255,g=(c>>8)&255,b=c&255,y=.3*r+.59*g+.11*b,q=k===1?.68:.46,m=x=>Math.max(0,Math.min(255,Math.round(y+(x-y)*q)));v=css((m(r)<<16)|(m(g)<<8)|m(b));_cc.set(key,v);return v};
 let raf=0;function req(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw()})}
 
 function resize(){const r=$('wrap').getBoundingClientRect();dpr=window.devicePixelRatio||1;const oW=W,oH=H;W=r.width;H=r.height;
@@ -461,7 +438,7 @@ function drawScene(view,W,H){
     for(const p of bk.list){
       if(!p.L.on||p.del)continue;const b=p.bb;if(b[2]<x0||b[0]>x1||b[3]<y0||b[1]>y1)continue;
       let P=p.pts;if(p.info.xl){P=xlClip(p,x0,y0,x1,y1);if(!P)continue}const n=P.length;
-      if(n===2){const sx=(P[0]-view.cx)*s+W/2,sy=H/2-(P[1]-view.cy)*s;g.moveTo(sx-3,sy);g.lineTo(sx+3,sy);g.moveTo(sx,sy-3);g.lineTo(sx,sy+3);continue}
+      if(n===2){if(!S.showPts&&!p.info.mine)continue;const sx=(P[0]-view.cx)*s+W/2,sy=H/2-(P[1]-view.cy)*s;g.moveTo(sx-3,sy);g.lineTo(sx+3,sy);g.moveTo(sx,sy-3);g.lineTo(sx,sy+3);continue}
       if((b[2]-b[0])*s<0.6&&(b[3]-b[1])*s<0.6)continue;
       g.moveTo((P[0]-view.cx)*s+W/2,H/2-(P[1]-view.cy)*s);
       for(let i=2;i<n;i+=2)g.lineTo((P[i]-view.cx)*s+W/2,H/2-(P[i+1]-view.cy)*s);
@@ -644,24 +621,24 @@ function renderPanel(){
   const u=UNITS[DB.units]||'';
   if(tool==='id'){
     if(tent){h+=row('X',f(tent.x))+row('Y',f(tent.y))+row('Z',f(tent.z))+`<div class="sn">${snapName(tent.t)}</div>`}
-    else h+='<div class="hint">روی نقشه ضربه بزنید تا مختصات نقطه نمایش داده شود (با snap به نقاط مهم)</div>';
+    else h+='<div class="hint">روی نقشه ضربه بزنید تا مختصات نقطه نمایش داده شود. برای دقت بیشتر انگشت را نگه دارید تا ذره‌بین بیاید؛ با رها کردن، نقطه ثبت می‌شود. نقطه روی گوشه‌ها، وسط‌ها و تقاطع‌ها می‌چسبد (کلید «اسنپ»). «ثبت در لیست» چند نقطه را نگه می‌دارد و «کپی» همه را برمی‌دارد</div>';
     if(log.length)h+=`<div class="sn">لیست ذخیره‌شده: ${log.length} نقطه</div>`;
     h+=`<label class="lr"><input type="checkbox" id="idq" ${S.idq?'checked':''}><span class="nm" style="direction:rtl;text-align:right">نمایش مختصات روی نقشه</span></label>`;
     h+=btns([['logadd','＋ ثبت در لیست',!tent,1],['tocoord','🧭 درج روی نقشه',!tent],['copy','کپی',!tent&&!log.length],['clear','پاک‌کردن لیست',!log.length]]);}
   else if(tool==='dist'){
-    if(live.length<2)h+=`<div class="hint">نقطه‌ی ${live.length+1} را انتخاب کنید، سپس «ثبت نقطه» را بزنید</div>`;
+    if(live.length<2)h+=`<div class="hint">نقطه‌ی ${live.length+1} را روی نقشه مشخص کنید (ضربه یا نگه‌داشتن با ذره‌بین)، سپس «ثبت نقطه» را بزنید. با افزودن نقطه‌های بیشتر، طول کل مسیر هم نشان داده می‌شود. برای تایپ مختصات، دکمه‌ی صفحه‌کلید کنار پنل را بزنید</div>`;
     else{const a=live[live.length-2],b=live[live.length-1],s=seg(a,b);let tot=0;for(let i=1;i<live.length;i++)tot+=seg(live[i-1],live[i]).d;
       h+=row('فاصله‌ی افقی '+(u?'('+u+')':''),f(s.d),'big')+row('ΔX',f(s.dx))+row('ΔY',f(s.dy))+row('آزیموت',dmsStr(s.az))+row('آزیموت (گون)',gon(s.az));
       if(Math.abs(s.dz)>1e-9)h+=row('ΔZ',f(s.dz))+row('فاصله‌ی اریب (سه‌بعدی)',f(Math.hypot(s.d,s.dz)))+row('شیب',(s.dz/s.d*100).toFixed(2)+' %');
       if(live.length>2)h+=row('طول کل مسیر',f(tot),'big');}
     h+=btns([['confirm','✓ ثبت نقطه',!tent,1],['undo','↶ حذف آخرین',!pts.length],['copy','کپی',live.length<2],['clear','شروع مجدد',!pts.length&&!tent]]);}
   else if(tool==='area'){
-    if(live.length<3)h+=`<div class="hint">حداقل ۳ نقطه برای مساحت لازم است (فعلاً ${live.length})</div>`;
+    if(live.length<3)h+=`<div class="hint">رأس‌های محدوده را پشت‌سرهم دور آن مشخص کنید و هر بار «ثبت نقطه» بزنید (نقطه‌ی اول را دوباره نزنید؛ محدوده خودکار بسته می‌شود). حداقل ۳ نقطه لازم است (فعلاً ${live.length})</div>`;
     else{let per=0;for(let i=0;i<live.length;i++)per+=seg(live[i],live[(i+1)%live.length]).d;
       h+=row('مساحت '+(u?'('+u+'²)':''),f(polyArea(live)),'big')+row('محیط',f(per))+row('تعداد نقاط',live.length);}
     h+=btns([['confirm','✓ ثبت نقطه',!tent,1],['undo','↶ حذف آخرین',!pts.length],['copy','کپی',live.length<3],['clear','شروع مجدد',!pts.length&&!tent]]);}
   else if(tool==='angle'){
-    if(live.length<3)h+=`<div class="hint">نقطه‌ی ۱، سپس رأس زاویه (نقطه‌ی ۲)، سپس نقطه‌ی ۳ (الان: ${live.length})</div>`;
+    if(live.length<3)h+=`<div class="hint">سه نقطه مشخص کنید: ۱) سر خط اول، ۲) رأس زاویه، ۳) سر خط دوم؛ هر بار «ثبت نقطه» (الان: ${live.length} از ۳)</div>`;
     else{const s1=seg(live[1],live[0]),s2=seg(live[1],live[2]);let cw=s2.az-s1.az;if(cw<0)cw+=360;const sm=cw>180?360-cw:cw;
       h+=row('زاویه‌ی ساعتگرد (۱→۳)',dmsStr(cw),'big')+row('(گون)',gon(cw))+row('زاویه‌ی کوچک‌تر',dmsStr(sm))+row('(اعشاری)',sm.toFixed(5)+'°');}
     h+=btns([['confirm','✓ ثبت نقطه',!tent,1],['undo','↶ حذف آخرین',!pts.length],['clear','شروع مجدد',!pts.length&&!tent]]);}
@@ -715,7 +692,9 @@ function copyText(){
 function flash(m){const d=document.createElement('div');d.textContent=m;d.style.cssText='position:fixed;top:60px;left:50%;transform:translateX(-50%);background:#33c27f;color:#04210f;padding:6px 14px;border-radius:calc(var(--r)*1.9);font-weight:700;z-index:20';document.body.appendChild(d);setTimeout(()=>d.remove(),1100)}
 function onTap(x,y){
   if(!DB||tool==='pan'||tool==='exp')return;
-  if(tool==='sel'){const o=pickEntity(x,y);
+  if(tool==='sel'){
+    if(S.ask){const c=pickMany(x,y);if(c.length>1){askPick(c,o=>{const L=expandAnn([o]);selSet=selSet.includes(o)?selSet.filter(q=>!L.includes(q)):selSet.concat(L.filter(q=>!selSet.includes(q)));renderPanel();req()});return}}
+    const o=pickEntity(x,y);
     if(!o)selSet=[];else{const L=expandAnn([o]);selSet=selSet.includes(o)?selSet.filter(q=>!L.includes(q)):selSet.concat(L.filter(q=>!selSet.includes(q)))}}
   else if(EDT[tool]){edTap(x,y);return}
   else if(tool==='prop'){sel=pickEntity(x,y);selSeg=pickSeg}
@@ -783,7 +762,7 @@ function arcOf(p){
   return null}
 function updUndo(){const b=$('bUndo');if(b)b.disabled=!hist.length}
 function addUserPrim(flat,closed,type,info,snaps,col,lc,Lyr){
-  const L=Lyr||DB.mk;col=col||0xffa500;lc=lc===undefined?1:lc;let x0=1e300,y0=1e300,x1=-1e300,y1=-1e300;
+  const L=Lyr||DB.mk;col=col||S.dcol||0xffa500;lc=lc===undefined?1:lc;let x0=1e300,y0=1e300,x1=-1e300,y1=-1e300;
   for(let i=0;i<flat.length;i+=2){x0=Math.min(x0,flat[i]);x1=Math.max(x1,flat[i]);y0=Math.min(y0,flat[i+1]);y1=Math.max(y1,flat[i+1])}
   info.type=type;info.mine=true;const pr={pts:flat,closed,L,col,lc,bb:[x0,y0,x1,y1],info,_sn:snaps};
   DB.prims.push(pr);let bk=DB.buckets.find(b=>b.col===col&&(b.lc|0)===lc);if(!bk){bk={col,lc,list:[]};DB.buckets.push(bk)}bk.list.push(pr);L.count++;
@@ -912,18 +891,27 @@ const byId=(L,id)=>L.find(x=>x.id===id)||L[0];
 const tsById=id=>byId(TS,id),dsById=id=>byId(DSL,id),csById=id=>byId(CSL,id);
 const dsCur=()=>DSL[dsi]||DSL[0],csCur=()=>CSL[csi]||CSL[0],tsCur=()=>TS[tsi]||TS[0];
 const uid=()=>'s'+Math.random().toString(36).slice(2,8);
-const NEWS=['به‌روزرسانی خودکار همراه با اعلان تازه‌ها','برچسب مختصات با خط راهنمای منحنی، قابل کشیدن و تنظیم اندازه‌ی پیکان','ذخیره و ذخیره‌به‌عنوان؛ ادامه‌ی کار بعد از بستن برنامه','خروجی عکس یا PDF از بخشی از نقشه','تغییر سبک، فونت و اندازه روی نوشته‌های قبلی هم اعمال می‌شود','دایمنشن: مقدار بعد از نقطه‌ی دوم نشان داده می‌شود','انگشت دوم هنگام ذره‌بین: روشن و خاموش کردن اسنپ','متن‌های ریز بدون بزرگ‌نمایی هم دیده می‌شوند','پنجره‌ی پایین قابل جمع‌شدن و کشیدن به بالا','اصلاح نمایش متن‌های فارسی','نسخه‌ی ۱٫۳٫۱: انتخاب با ضربه‌ی تکی مطمئن‌تر شد، برچسب مختصات را می‌توان از هر جا کشید و فونت روی حروف لاتین هم اثر می‌گذارد','نسخه‌ی ۱٫۴: دایره و خط بی‌نهایت','ابزارهای ویرایش: پاک‌کن، تریم، اکستند، بریک، فیلت، چمفر، آفست، منفجر، جابجایی و کپی','دو حالت: خواندنی (فقط نمایش و اندازه‌گیری) و ویرایش','دکمه‌ی بستن نقشه با پرسش ذخیره؛ دیگر ذخیره‌ی خودکار انجام نمی‌شود','متن‌های کوچک خواناتر و بدون پرش','تنظیمات بخش‌بندی شد','پنل پایین هنگام ترسیم و ویرایش جمع می‌شود','نسخه‌ی ۱٫۵: باز شدن مستقیم فایل DWG (تبدیل خودکار به DXF)','راهنمای هر ابزار پشت دکمه‌ی ⓘ؛ بار اول خودکار نشان داده می‌شود','ورود مختصات با صفحه‌کلید برای همه‌ی ابزارهای ترسیم (مطلق، نسبی، فاصله و زاویه)','اسنپ‌های تازه: عمود، تقاطع، ربع دایره، نزدیک‌ترین نقطه','اندازه‌گذاری بعد از درج قابل کشیدن و ویرایش است','خط راهنمای منحنی پویا و گزینه‌ی پس‌زمینه برای متن مختصات','اندازه و بزرگ‌نمایی ذره‌بین قابل تنظیم','گوشه‌های گرد متناسب با صفحه، جلوه‌ی لمس دکمه‌ها و آیکون‌های تازه'];
+const NEWS=['نام برنامه شد IDCAD با نشان تازه','رنگ‌های نرم‌تر نقشه (در تنظیمات قابل تغییر)','لایه‌ی Defpoints و نقطه‌ها: پنهان یا نمایان از تنظیمات','دو حالت متن: اندازه‌ی واقعی یا اندازه‌ی ثابت خوانا','اندازه و رنگ جداگانه برای شماره، X، Y، Z، کادر و خط راهنمای مختصات','انتخاب رنگ ترسیم (کلید «رنگ»)','کلید «تکرار»: به‌طور پیش‌فرض هر دستور پس از یک بار انجام تمام می‌شود','پرسش انتخاب هنگام چند شیء روی هم','تریم و اکستند: حالت سریع و حالت انتخاب حد','راهنمای دقیق‌تر ابزارها','جلوگیری از انتخاب متن با نگه‌داشتن انگشت'];
 
 /* ---- متن ---- */
 function paintText(t,s,sx,sy,col,halo){
   const px=t.h*s;g.save();g.translate(sx,sy);g.rotate(-t.rot);if(t.xs&&t.xs!==1)g.scale(t.xs,1);
   g.fillStyle=col;g.font=(t.b?'bold ':'')+px+'px '+fontCss(t.f||S.font);g.textAlign=t.ah;g.textBaseline=t.av;
   let str;if(t._k===S.ptxt&&t._fs!==undefined)str=t._fs;else{str=fixFa(t.s,t.mine);t._fs=str;t._k=S.ptxt}
-  const lines=str.split('\n'),lh=px*1.35,n=lines.length;let off=0;
+  const RN=t.runs&&t.runs.length?t.runs:null,lines=RN?RN.map(r=>r.map(q=>q[0]).join('')):str.split('\n'),lh=px*1.35,n=lines.length;let off=0;
   if(t.av==='middle')off=-(n-1)*lh/2;else if(t.av==='bottom')off=-(n-1)*lh;
-  if(S.cbg&&t.ann&&t.ann.kind==='coord'&&px>=3){let mw=0;for(const l of lines)mw=Math.max(mw,g.measureText(l).width);
-    const pd=px*0.16,x0=t.ah==='center'?-mw/2:t.ah==='right'?-mw:0,a0=t.av==='middle'?px*0.62:t.av==='bottom'?px*1.0:px*0.88;
-    g.fillStyle=S.dark?'rgba(11,13,16,.92)':'rgba(255,255,255,.94)';g.fillRect(x0-pd,off-a0-pd*0.4,mw+pd*2,(n-1)*lh+px*1.2+pd*0.8);g.fillStyle=col}
+  const wantBg=S.cbg&&t.ann&&t.ann.kind==='coord',wantFr=!!t.fr;
+  if((wantBg||wantFr)&&px>=3){let mw=0;for(const l of lines)mw=Math.max(mw,g.measureText(l).width);
+    const pd=px*0.16,x0=t.ah==='center'?-mw/2:t.ah==='right'?-mw:0,a0=t.av==='middle'?px*0.62:t.av==='bottom'?px*1.0:px*0.88,ry=off-a0-pd*0.4,rh=(n-1)*lh+px*1.2+pd*0.8;
+    if(wantBg){g.fillStyle=S.dark?'rgba(11,13,16,.92)':'rgba(255,255,255,.94)';g.fillRect(x0-pd,ry,mw+pd*2,rh)}
+    if(wantFr){g.strokeStyle=dispCol(t.fr.col);g.lineWidth=Math.max(1,px*0.07);g.strokeRect(x0-pd,ry,mw+pd*2,rh)}
+    g.fillStyle=col}
+  if(RN){g.textAlign='left';try{g.direction='ltr'}catch(_){}
+    for(let i=0;i<n;i++){const R2=RN[i];let tot=0;const ws=R2.map(q=>{const w=g.measureText(q[0]).width;tot+=w;return w});
+      let x=t.ah==='center'?-tot/2:t.ah==='right'?-tot:0;
+      if(halo){g.lineJoin='round';g.lineWidth=Math.max(2,px*0.28);g.strokeStyle=S.dark?'#0b0d10':'#ffffff';g.strokeText(lines[i],x,off+i*lh)}
+      R2.forEach((q,k)=>{g.fillStyle=dispCol(q[1]);g.fillText(q[0],x,off+i*lh);x+=ws[k]})}
+    try{g.direction='inherit'}catch(_){}g.restore();return}
   if(halo){g.lineJoin='round';g.lineWidth=Math.max(2,px*0.28);g.strokeStyle=S.dark?'#0b0d10':'#ffffff';for(let i=0;i<n;i++)g.strokeText(lines[i],0,off+i*lh)}
   for(let i=0;i<n;i++)g.fillText(lines[i],0,off+i*lh);
   g.restore()}
@@ -940,8 +928,8 @@ function orthoRef(){
 function newAnn(kind,data){const a=Object.assign({isAnn:1,kind,del:false,objs:[]},data);DB.anns.push(a);return a}
 function matAnn(a){
   a.objs=[];const geo=annGeo(a);if(!geo)return;
-  for(const q of geo.polys){const p=addUserPrim(q.f,q.closed,q.type||'DIM',q.z?{z:q.z}:{},q.sn||[],geo.col,1);p.ann=a;a.objs.push(p)}
-  for(const T of geo.txts){const t=addUserText(T.x,T.y,T.z||0,T.h,T.s,{rot:T.rot,ah:T.ah,av:T.av,f:T.f,xs:T.xs,col:geo.col});t.ann=a;a.objs.push(t)}
+  for(const q of geo.polys){const p=addUserPrim(q.f,q.closed,q.type||'DIM',q.z?{z:q.z}:{},q.sn||[],q.col!=null?q.col:geo.col,1);p.ann=a;a.objs.push(p)}
+  for(const T of geo.txts){const t=addUserText(T.x,T.y,T.z||0,T.h,T.s,{rot:T.rot,ah:T.ah,av:T.av,f:T.f,xs:T.xs,col:T.col!=null?T.col:geo.col});if(T.runs)t.runs=T.runs;if(T.frame!=null)t.fr=T.frame;t.ann=a;a.objs.push(t)}
   if(a.del)a.objs.forEach(o=>o.del=true)}
 function regen(a){for(const o of a.objs){o.del=true;o.dead=true}matAnn(a)}
 function regenAll(){if(!DB)return;for(const a of DB.anns)regen(a);req()}
@@ -952,7 +940,8 @@ function annGeo(a){
   if(a.kind==='coord')return coordGeo(a);
   if(a.kind==='text')return textGeo(a);return null}
 function setDel(o,v){o.del=v;if(o.isAnn)o.objs.forEach(x=>x.del=v)}
-function pushHist(kind,items,extra){hist.push(Object.assign({kind,items},extra||{}));if(hist.length>300)hist.shift();updUndo();dirty()}
+function pushHist(kind,items,extra){hist.push(Object.assign({kind,items},extra||{}));if(hist.length>300)hist.shift();updUndo();dirty();
+  if(!S.rep&&(kind==='add'||kind==='del'||kind==='edit')&&typeof PMIN!=='undefined'&&PMIN.has(tool)&&!(tool==='trm'&&S.em&&ED.ph!=='act'))setTimeout(()=>{if(tool!=='pan')setTool('pan')},60)}
 function undo(){const h=hist.pop();if(!h)return;
   if(h.kind==='add')h.items.forEach(o=>setDel(o,true));else if(h.kind==='del')h.items.forEach(o=>setDel(o,false));
   else if(h.kind==='mv'){h.a.tp=h.from;regen(h.a)}
@@ -1073,7 +1062,7 @@ function dimPanel(live,pts,tent){
     dord:['نقطه‌ای که مختصاتش را می‌خواهید','محل عدد (جهت کشیدن، محور را تعیین می‌کند)'],darc:['محل خط اندازه‌ی کمان']}[tool];
   if(tool==='darc'&&!dimArc)h+='<div class="hint">روی یک کمان یا دایره ضربه بزنید.</div>';
   else{
-    if(pts.length<STEP.length)h+=`<div class="hint">${STEP[pts.length]} را مشخص کنید، سپس «ثبت نقطه» را بزنید</div>`;
+    if(pts.length<STEP.length)h+=`<div class="hint">مرحله‌ی ${pts.length+1} از ${STEP.length}: ${STEP[pts.length]} را مشخص کنید، سپس «ثبت نقطه» را بزنید. پس از اتمام، دستور تمام می‌شود (برای چند اندازه‌ی پشت‌سرهم، کلید «تکرار» را روشن کنید)</div>`;
     const geo=dimGeom(tool,live,dimArc,dsCur(),autoH(),tool==='dli'?S.dlm:S.dom);
     if(geo&&geo.txt){h+=row('مقدار',esc(geo.txt.s),'big');if(geo.m)h+=row(tool==='dord'?'محور':'جهت',tool==='dord'?geo.m.toUpperCase():(geo.m==='h'?'افقی':'عمودی'))}
     else if(geo&&geo.info)h+=row('اندازه',esc(geo.info),'big')}
@@ -1086,12 +1075,23 @@ function dimPanel(live,pts,tent){
 const PRESETS=[['X Y Z','X={x}\\nY={y}\\nZ={z}'],['فقط X و Y','X={x}\\nY={y}'],['شماره + X Y Z','{id}\\nX={x}\\nY={y}\\nZ={z}'],['شماره + Z','{id}  {z}'],['فقط شماره','{id}'],['فقط ارتفاع Z','{z}'],['شمال / شرق / ارتفاع','N={y}\\nE={x}\\nZ={z}'],['یک‌خطی','{id}, {x}, {y}, {z}']];
 function fillTpl(cs,p,n){const dec=cs.dec>=0?cs.dec:S.dec,id=(cs.pre||'')+n;
   return cs.tpl.replace(/\\n/g,'\n').replace(/\{id\}/g,id).replace(/\{n\}/g,n).replace(/\{x\}/g,p.x.toFixed(dec)).replace(/\{y\}/g,p.y.toFixed(dec)).replace(/\{z\}/g,(p.z||0).toFixed(dec))}
-const csH=a=>{const ts=tsById(csById(a.cs).ts);return ts.h>0?ts.h:a.h0};
+const csH=a=>{const cs=csById(a.cs),ts=tsById(cs.ts);return cs.h>0?cs.h:(ts.h>0?ts.h:a.h0)};
+function mapH(){if(!DB)return autoH();if(DB.cH>0)return DB.cH;const e=DB.anns.find(x=>x.kind==='coord'&&x.h0>0);DB.cH=e?e.h0:autoH();return DB.cH}
+function tplRuns(cs,p,n,cc){
+  const dec=cs.dec>=0?cs.dec:S.dec,id=(cs.pre||'')+n,val={id,n:String(n),x:p.x.toFixed(dec),y:p.y.toFixed(dec),z:(p.z||0).toFixed(dec)},out=[];
+  for(const line of cs.tpl.replace(/\\n/g,'\n').split('\n')){
+    const parts=line.split(/(\{id\}|\{n\}|\{x\}|\{y\}|\{z\})/);let first=null;
+    for(const q of parts){const m=/^\{(\w+)\}$/.exec(q);if(m){first=m[1]==='n'?'id':m[1];break}}
+    const base=cc(first||'t'),runs=[];
+    for(const q of parts){if(!q)continue;const m=/^\{(\w+)\}$/.exec(q);if(m)runs.push([val[m[1]],cc(m[1]==='n'?'id':m[1])]);else runs.push([q,base])}
+    out.push(runs)}
+  return out}
 const defTp=(p,h)=>({x:p.x+4*h,y:p.y+3*h});
 function coordGeo(a){
   const cs=csById(a.cs),ts=tsById(cs.ts),h=csH(a),p=a.pt,z=p.z||0,str=fillTpl(cs,p,a.n),polys=[],txts=[];
-  if(cs.pt)polys.push({f:[p.x,p.y],closed:false,type:'POINT',z:[z],sn:[[p.x,p.y,z,'n']]});
-  if(cs.leader==='none'||!a.tp){txts.push({x:p.x+h*.3,y:p.y+h*.3,z,h,s:str,rot:0,ah:'left',av:'alphabetic',f:ts.font,xs:ts.xs})}
+  const cc=k=>cs.cAll?(cs.cMono!=null?cs.cMono:0xffa500):(cs['c_'+k]!=null?cs['c_'+k]:0xffa500),runs=tplRuns(cs,p,a.n,cc),fr=cs.frame?{col:cc('f')}:null,LC=cc('l');
+  if(cs.pt)polys.push({f:[p.x,p.y],closed:false,type:'POINT',z:[z],sn:[[p.x,p.y,z,'n']],col:LC});
+  if(cs.leader==='none'||!a.tp){txts.push({x:p.x+h*.3,y:p.y+h*.3,z,h,s:str,rot:0,ah:'left',av:'alphabetic',f:ts.font,xs:ts.xs,runs,frame:fr})}
   else{
     const T=a.tp,sg=T.x>=p.x?1:-1,E={x:T.x-sg*h*.3,y:T.y},A=h*(cs.ar>0?cs.ar:1),dx=E.x-p.x,dy=E.y-p.y,L=Math.hypot(dx,dy)||1;
     let f=[p.x,p.y,E.x,E.y],ux=dx/L,uy=dy/L;
@@ -1102,15 +1102,15 @@ function coordGeo(a){
       f=[];for(let q=0;q<=28;q++){const t=q/28,u=1-t,b0=u*u*u,b1=3*u*u*t,b2=3*u*t*t,b3=t*t*t;
         f.push(b0*p.x+b1*C1.x+b2*C2.x+b3*E.x,b0*p.y+b1*C1.y+b2*C2.y+b3*E.y)}
       const tl=Math.hypot(C1.x-p.x,C1.y-p.y)||1;ux=(C1.x-p.x)/tl;uy=(C1.y-p.y)/tl}
-    polys.push({f,closed:false});const ar=arrowPts(p.x,p.y,ux,uy,A,'arrow');polys.push({f:ar.f,closed:true});
-    txts.push({x:T.x,y:T.y,z,h,s:str,rot:0,ah:sg>0?'left':'right',av:'middle',f:ts.font,xs:ts.xs})}
+    polys.push({f,closed:false,col:LC});const ar=arrowPts(p.x,p.y,ux,uy,A,'arrow');polys.push({f:ar.f,closed:true,col:LC});
+    txts.push({x:T.x,y:T.y,z,h,s:str,rot:0,ah:sg>0?'left':'right',av:'middle',f:ts.font,xs:ts.xs,runs,frame:fr})}
   return {polys,txts,col:0xffa500,h}}
 function textGeo(a){
   const ts=tsById(a.ts),h=ts.h>0?ts.h:a.h0,p=a.p,z=p.z||0;
   return {polys:[{f:[p.x,p.y],closed:false,type:'POINT',z:[z],sn:[[p.x,p.y,z,'n']]}],
     txts:[{x:p.x+h*.3,y:p.y+h*.3,z,h,s:a.s,rot:0,ah:'left',av:'alphabetic',f:ts.font,xs:ts.xs}],col:0xffa500,h}}
 function insertCoord(p,tp){p=p||tent;if(!p)return;const cs=csCur();
-  const a=newAnn('coord',{pt:cl(p),cs:cs.id,n:CI.n,h0:autoH()});
+  const a=newAnn('coord',{pt:cl(p),cs:cs.id,n:CI.n,h0:mapH()});
   if(cs.leader!=='none')a.tp=tp||tentT||defTp(p,csH(a));
   matAnn(a);pushHist('add',[a]);CI.n++;saveCfg();tent=null;tentT=null;renderPanel();req()}
 function addTextAt(p,str){const a=newAnn('text',{p:cl(p),s:str,ts:tsCur().id,h0:(S.th>0)?S.th:autoH()});matAnn(a);pushHist('add',[a]);flash('درج شد')}
@@ -1118,10 +1118,10 @@ function coordPanel(tent){
   const cs=csCur();let h='';
   h+=`<div class="fl"><label>سبک</label><select id="cSel">${CSL.map((x,i)=>`<option value="${i}" ${i===csi?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div>`;
   h+=`<div class="fl"><label>شماره‌ی بعدی</label><input type="number" id="cN" style="width:90px" value="${CI.n}"><label class="lr" style="border:0;padding:0"><input type="checkbox" id="cAuto" ${CI.auto?'checked':''}> درج خودکار</label></div>`;
-  if(tent){const a={kind:'coord',pt:tent,cs:cs.id,n:CI.n,h0:autoH()};
+  if(tent){const a={kind:'coord',pt:tent,cs:cs.id,n:CI.n,h0:mapH()};
     h+=`<div class="r keep"><span>پیش‌نمایش</span><b dir="ltr">${esc(fillTpl(cs,tent,CI.n).split('\n').join(' ⏎ '))}</b></div>`;
-    if(cs.leader!=='none')h+='<div class="hint keep">برای جابه‌جایی متن، آن را بکشید. بعد «درج» را بزنید.</div>'}
-  else h+='<div class="hint">محل نقطه را روی نقشه مشخص کنید (ضربه یا نگه‌داشتن)</div>';
+    if(cs.leader!=='none')h+='<div class="hint keep">متن مختصات را با کشیدن انگشت روی دایره‌ی زرد کنار آن جابه‌جا کنید، سپس «درج» را بزنید. اگر «درج خودکار» روشن باشد، با هر ضربه بلافاصله درج می‌شود</div>'}
+  else h+='<div class="hint">محل نقطه‌ی مورد نظر را روی نقشه مشخص کنید (ضربه یا نگه‌داشتن با ذره‌بین)؛ سپس متن مختصات را بکشید تا هر جا خواستید قرار گیرد و «درج» را بزنید. سبک (رنگ، اندازه، قالب) از «تنظیم سبک» است</div>';
   return h+btns([['ins','＋ درج',!tent,1],['cstyle','🧭 تنظیم سبک'],['cnreset','شماره از اول'],['clear','لغو',!tent]])}
 function textGrab(p){
   if(tool==='coord'&&tent&&csCur().leader!=='none'){const T=tentT||defTp(tent,tsById(csCur().ts).h||autoH());const [a,b]=w2s(T.x,T.y);if(Math.hypot(a-p.x,b-p.y)<44)return {k:'prev'}}
@@ -1163,15 +1163,16 @@ function buildSub(){const B=$('sub');if(S.mode==='view'||!openG){B.style.display
   G.items.forEach(([t,ic,nm])=>{const b=document.createElement('button');b.className=(t===tool?'on':'');b.innerHTML=`<i>${IC(t,ic)}</i>${nm}`;
     b.onclick=()=>{openG=null;if(t==='@ds')openDS();else if(t==='@ts')openTS();else if(t==='@cs')openCS();else setTool(t);buildTools();buildSub()};B.appendChild(b)})}
 function setTool(t){if(S.mode==='view'&&!VIEW_OK[t])t='pan';const keep=(t==='mov'||t==='cpy');tool=t;pts=[];tent=null;tentT=null;sel=null;if(!keep)selSet=[];dimArc=null;box=null;hover=null;openG=null;dragT=null;edReset();S.pmin=PMIN.has(t);document.body.classList.toggle('slim',PMIN.has(t));buildTools();buildSub();renderPanel();req()}
-function syncChips(){document.querySelectorAll('#chips button').forEach(b=>b.classList.toggle('on',!!S[b.dataset.c]))}
-document.querySelectorAll('#chips button').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.c;S[k]=!S[k];if(prec)prec.snap=snapAt(prec.x,prec.y);syncChips();saveCfg();req()}));
+function syncChips(){document.querySelectorAll('#chips button').forEach(b=>{const k=b.dataset.c;if(k==='dcol'){const s=b.querySelector('i');if(s)s.style.background='#'+(S.dcol||0xffa500).toString(16).padStart(6,'0');return}b.classList.toggle('on',!!S[k])});
+  const c=$('chips');if(c)c.classList.toggle('tx',tool==='trm'||tool==='ext')}
+document.querySelectorAll('#chips button').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.c;if(k==='dcol'){openDcol();return}S[k]=!S[k];if(k==='em'){ED.edges=[];ED.ph='pick';ED.lt=tool;renderPanel()}if(prec)prec.snap=snapAt(prec.x,prec.y);syncChips();saveCfg();req()}));
 
 /* ---- نمایش روی صفحه ---- */
 function paintGeo(geo,col){
   g.save();g.strokeStyle=col;g.lineWidth=1.5;
   for(const q of geo.polys){const F=q.f;if(F.length<4){const [a,b]=w2s(F[0],F[1]);g.beginPath();g.arc(a,b,3,0,7);g.stroke();continue}
-    g.beginPath();let [a,b]=w2s(F[0],F[1]);g.moveTo(a,b);for(let i=2;i<F.length;i+=2){[a,b]=w2s(F[i],F[i+1]);g.lineTo(a,b)}if(q.closed)g.closePath();g.stroke()}
-  for(const T of (geo.txts||[])){const [a,b]=w2s(T.x,T.y);paintText({s:T.s,h:T.h,rot:T.rot,ah:T.ah,av:T.av,f:T.f,xs:T.xs,mine:true},view.s,a,b,col)}
+    if(q.col!=null)g.strokeStyle=dispCol(q.col);g.beginPath();let [a,b]=w2s(F[0],F[1]);g.moveTo(a,b);for(let i=2;i<F.length;i+=2){[a,b]=w2s(F[i],F[i+1]);g.lineTo(a,b)}if(q.closed)g.closePath();g.stroke();g.strokeStyle=col}
+  for(const T of (geo.txts||[])){const [a,b]=w2s(T.x,T.y);paintText({s:T.s,h:T.h,rot:T.rot,ah:T.ah,av:T.av,f:T.f,xs:T.xs,mine:true,runs:T.runs,fr:T.frame},view.s,a,b,col)}
   g.restore()}
 function quickLabel(p,tag){
   const [a,b]=w2s(p.x,p.y),ls=[(tag?tag+'  ':'')+'X '+f(p.x),'Y '+f(p.y),'Z '+f(p.z)];
@@ -1206,7 +1207,7 @@ function overlayExtra(live,pts,tent){
     g.font='bold 12px sans-serif';g.textAlign='left';
     pts.forEach((p,i)=>{const [a,b]=w2s(p.x,p.y);g.fillStyle='#ffd23f';g.beginPath();g.arc(a,b,4,0,7);g.fill();g.fillText(String(i+1),a+7,b-7)})}
   if(tool==='coord'&&tent){
-    const cs=csCur(),a={kind:'coord',pt:tent,cs:cs.id,n:CI.n,h0:autoH()};
+    const cs=csCur(),a={kind:'coord',pt:tent,cs:cs.id,n:CI.n,h0:mapH()};
     if(cs.leader!=='none')a.tp=tentT||defTp(tent,csH(a));
     const gg=coordGeo(a);paintGeo(gg,'#ffa500');
     if(a.tp){const [x,y]=w2s(a.tp.x,a.tp.y);g.save();g.strokeStyle='#ffd23f';g.lineWidth=2;g.beginPath();g.arc(x,y,12,0,7);g.stroke();g.restore()}}}
@@ -1260,6 +1261,7 @@ function openDS(){
   $('dsNew').onclick=()=>{DSL.push(Object.assign({},d,{id:uid(),name:d.name+' ۲'}));dsi=DSL.length-1;saveCfg();openDS()};
   $('dsDel').onclick=()=>{DSL.splice(dsi,1);dsi=0;saveCfg();regenSoon();openDS()};
   $('dsOk').onclick=()=>{$('sheet').style.display='none';renderPanel();req()}}
+const hx=v=>'#'+((v!=null?v:0xffa500)&0xffffff).toString(16).padStart(6,'0');
 function openCS(){
   const c=csCur(),pi=PRESETS.findIndex(p=>p[1]===c.tpl);
   openSheet(`<h3>سبک نمایش مختصات</h3>
@@ -1273,16 +1275,24 @@ function openCS(){
   <div class="fl"><label>خط راهنما</label><select id="csLd">${opts({none:'ندارد (کنار نقطه)',line:'خط مستقیم',spline:'منحنی (اسپیلان)'},c.leader)}</select></div>
   <div class="fl"><label>اندازه‌ی پیکان (ضریب)</label><input type="number" id="csAr" step="any" value="${c.ar}"></div>
   <div class="fl"><label>انحنای خط (۰ تا ۱)</label><input type="number" id="csCv" step="any" value="${c.cv}"></div>
+  <div class="fl"><label>ارتفاع متن (واحد نقشه؛ ۰ = از استایل متن)</label><input type="number" id="csHt" step="any" value="${c.h||0}"></div>
   <label class="lr"><input type="checkbox" id="csPt" ${c.pt?'checked':''}><span class="nm" style="direction:rtl;text-align:right">گذاشتن نقطه‌ی علامت در محل نقطه</span></label>
-  <div class="sn">تغییرها روی برچسب‌های قبلی هم اعمال می‌شود.</div>
+  <h3 style="margin:12px 0 4px">رنگ‌ها</h3>
+  <label class="lr"><input type="checkbox" id="csAll" ${c.cAll?'checked':''}><span class="nm" style="direction:rtl;text-align:right">همه با یک رنگ</span><input type="color" id="csMono" value="${hx(c.cMono)}"></label>
+  <div id="csCols" style="${c.cAll?'opacity:.4;pointer-events:none':''}">
+  ${[['id','شماره / نام نقطه'],['x','X'],['y','Y'],['z','Z'],['t','سایر نوشته‌ها'],['l','خط راهنما و نشانگر']].map(([k,t])=>`<div class="fl"><label>${t}</label><input type="color" id="csc_${k}" value="${hx(c['c_'+k])}"></div>`).join('')}
+  <label class="lr"><input type="checkbox" id="csFr" ${c.frame?'checked':''}><span class="nm" style="direction:rtl;text-align:right">کادر دور متن</span><input type="color" id="csc_f" value="${hx(c.c_f)}"></label>
+  </div>
+  <div class="sn">تغییرها روی برچسب‌های قبلی هم اعمال می‌شود. اگر «ارتفاع متن» را همین‌جا عوض کنید، همه‌ی مختصات‌های این سبک هم‌اندازه تغییر می‌کنند.</div>
   <div class="btns"><button id="csNew">＋ سبک جدید</button><button id="csDel" ${CSL.length<2?'disabled':''}>حذف</button><button class="pri" id="csOk">بستن</button></div>`);
-  const DF=[['csName','name','t'],['csTpl','tpl','t'],['csPre','pre','t'],['csDec','dec','i'],['csTs','ts','t'],['csLd','leader','t'],['csAr','ar','n'],['csCv','cv','n'],['csPt','pt','b']];
+  const DF=[['csName','name','t'],['csTpl','tpl','t'],['csPre','pre','t'],['csDec','dec','i'],['csTs','ts','t'],['csLd','leader','t'],['csAr','ar','n'],['csCv','cv','n'],['csPt','pt','b'],['csHt','h','n'],['csAll','cAll','b'],['csFr','frame','b'],['csMono','cMono','c'],['csc_id','c_id','c'],['csc_x','c_x','c'],['csc_y','c_y','c'],['csc_z','c_z','c'],['csc_t','c_t','c'],['csc_l','c_l','c'],['csc_f','c_f','c']];
   const b=$('sheetBox');
   b.onchange=b.oninput=e=>{const el=e.target;
     if(el.id==='csSel'){csi=+el.value;saveCfg();openCS();return}
     if(el.id==='csPreset'){if(el.value!=='c'){c.tpl=PRESETS[+el.value][1];$('csTpl').value=c.tpl;saveCfg();regenSoon()}return}
     const r=DF.find(x=>x[0]===el.id);if(!r)return;
-    c[r[1]]=r[2]==='b'?el.checked:r[2]==='n'?(parseFloat(el.value)||0):r[2]==='i'?parseInt(el.value):el.value;
+    c[r[1]]=r[2]==='b'?el.checked:r[2]==='n'?(parseFloat(el.value)||0):r[2]==='i'?parseInt(el.value):r[2]==='c'?parseInt(el.value.slice(1),16):el.value;
+    if(el.id==='csAll'){const cl=$('csCols');cl.style.opacity=el.checked?'.4':'';cl.style.pointerEvents=el.checked?'none':''}
     if(el.id==='csTpl'){const k=PRESETS.findIndex(p=>p[1]===c.tpl);$('csPreset').value=k<0?'c':String(k)}
     saveCfg();regenSoon()};
   $('csNew').onclick=()=>{CSL.push(Object.assign({},c,{id:uid(),name:c.name+' ۲'}));csi=CSL.length-1;saveCfg();openCS()};
@@ -1403,7 +1413,7 @@ function initSW(){
 /* ================= نسخه‌ی ۱٫۴ ================= */
 const EDT={era:'پاک‌کن',trm:'تریم',ext:'اکستند',brk:'بریک',fil:'فیلت',chm:'چمفر',off:'آفست',xpl:'منفجر'};
 Object.assign(TN,EDT,{circ:'دایره',xl:'خط بی‌نهایت',mov:'جابجایی',cpy:'کپی'});
-const ED={fr:1,d1:1,d2:1,od:1,cr:0};let ed={};
+const ED={fr:1,d1:1,d2:1,od:1,cr:0,edges:[],ph:'pick',lim:null,lt:''};let ed={};
 function edReset(){ed={step:0}}
 function setDirtyUI(){const b=$('bSave');if(b)b.classList.toggle('dot',!!isDirty)}
 
@@ -1420,7 +1430,7 @@ function nearU(V,wx,wy){let best=1e300,bu=0;
   return bu}
 function boundSegs(excl,bb){
   const out=[],[x0,y0,x1,y1]=bb;
-  for(const q of DB.prims){if(q===excl||q.del||!q.L.on)continue;const b=q.bb;if(b[2]<x0||b[0]>x1||b[3]<y0||b[1]>y1)continue;
+  for(const q of DB.prims){if(q===excl||q.del||!q.L.on)continue;if(ED.lim&&!ED.lim.includes(q))continue;const b=q.bb;if(b[2]<x0||b[0]>x1||b[3]<y0||b[1]>y1)continue;
     const P=q.pts,n=P.length;if(n<4)continue;const m=q.closed?n:n-2;
     for(let i=0;i<m;i+=2){const j=(i+2)%n;out.push([P[i],P[i+1],P[j],P[j+1]])}}
   return out}
@@ -1595,7 +1605,7 @@ function xlClip(p,x0,y0,x1,y1){
   return [P[0]+dx*t0,P[1]+dy*t0,P[0]+dx*t1,P[1]+dy*t1]}
 function cxAuto(){
   if(tool==='circ'&&pts.length>=2){const c=pts[0],r=Math.hypot(pts[1].x-c.x,pts[1].y-c.y);pts=[];if(!(r>0))return flash('شعاع صفر است');
-    const pr=mkCircle({col:0xffa500,lc:1,L:DB.mk},c.x,c.y,r,c.z||0);pushHist('add',[pr]);flash('دایره رسم شد')}
+    const pr=mkCircle({col:S.dcol||0xffa500,lc:1,L:DB.mk},c.x,c.y,r,c.z||0);pushHist('add',[pr]);flash('دایره رسم شد')}
   else if(tool==='xl'&&pts.length>=2){const a=pts[0],b=pts[1];pts=[];const pr=mkXline(a.x,a.y,b.x-a.x,b.y-a.y,a.z||0);if(!pr)return flash('دو نقطه یکی است');pushHist('add',[pr]);flash('خط بی‌نهایت رسم شد')}
   else if((tool==='mov'||tool==='cpy')&&pts.length>=2){const a=pts[0],b=pts[1];pts=[];mvCopy(b.x-a.x,b.y-a.y,tool==='cpy')}}
 function cxPanel(){let h='';
@@ -1613,8 +1623,12 @@ function cxPanel(){let h='';
 function edPanel(){let h='';const hint=t=>'<div class="hint">'+t+'</div>';
   const fld=(id,lb,v)=>`<div class="fl keep"><label for="${id}">${lb}</label><input type="number" id="${id}" inputmode="decimal" step="any" min="0" value="${v}"></div>`;
   if(tool==='era')h+=hint('روی شیء ضربه بزنید تا پاک شود (برگرداندن ↶ بالای صفحه)');
-  else if(tool==='trm')h+=hint('روی بخشی از خط/کمان/دایره که می‌خواهید حذف شود ضربه بزنید؛ تا نزدیک‌ترین برخورد با اشیای دیگر بریده می‌شود');
-  else if(tool==='ext')h+=hint('نزدیک انتهایی که باید کشیده شود روی خط ضربه بزنید؛ تا اولین شیء مقابل ادامه می‌یابد');
+  else if(tool==='trm'||tool==='ext'){
+    if(ED.lt!==tool){ED.lt=tool;ED.edges=[];ED.ph='pick'}
+    const T=tool==='trm';
+    if(!S.em)h+=hint(T?'حالت سریع: روی بخشی از خط، کمان یا دایره که باید حذف شود ضربه بزنید؛ تا نزدیک‌ترین برخورد با اشیای دیگر بریده می‌شود. برای برش فقط بین دو خط مشخص، کلید «انتخاب حد» را روشن کنید':'حالت سریع: نزدیک انتهایی که باید کشیده شود روی خط ضربه بزنید؛ تا اولین شیء مقابل ادامه می‌یابد. برای ادامه تا یک خط مشخص، کلید «انتخاب حد» را روشن کنید');
+    else if(ED.ph==='pick'){h+=hint('مرحله‌ی ۱: خط‌های حد را با ضربه انتخاب کنید (دوباره ضربه = برداشتن). سپس «ادامه» را بزنید');h+=btns([['ed:edgo','ادامه ('+ED.edges.length+' حد)',!ED.edges.length,1],['ed:edclr','پاک‌کردن انتخاب',!ED.edges.length]])}
+    else{h+=hint(T?'مرحله‌ی ۲: روی بخشی از خط که باید حذف شود ضربه بزنید؛ فقط تا حدهای انتخاب‌شده بریده می‌شود':'مرحله‌ی ۲: نزدیک انتهای خطی که باید کشیده شود ضربه بزنید؛ فقط تا حدهای انتخاب‌شده ادامه می‌یابد');h+=btns([['ed:edback','انتخاب حدهای دیگر',0]])}}
   else if(tool==='xpl')h+=hint('روی یک پلی‌لاین یا مستطیل ضربه بزنید تا به خط‌های جدا تبدیل شود');
   else if(tool==='brk'){
     h+=hint(ed.step===0?'روی شیئی که باید شکسته شود ضربه بزنید':ed.step===1?'نقطه‌ی اول شکستن را مشخص کنید (یا «شکستن در یک نقطه»)':'نقطه‌ی دوم را مشخص کنید؛ بین دو نقطه حذف می‌شود');
@@ -1628,24 +1642,32 @@ function edPanel(){let h='';const hint=t=>'<div class="hint">'+t+'</div>';
   return h}
 function edAct(a){
   if(a==='reset'){edReset()}
+  else if(a==='edgo'){ED.ph='act'}
+  else if(a==='edclr'){ED.edges=[]}
+  else if(a==='edback'){ED.ph='pick'}
   else if(a==='tosel'){setTool('sel')}
   else if(a==='mvgo'){setTool('mov')}
   else if(a==='cpgo'){setTool('cpy')}
   else if(a==='b1'){if(ed.o&&ed.p1)breakPrim(ed.o,ed.p1,null)}
-  else if(a==='circr'){const c=pts[0]||tent;if(c&&ED.cr>0){const pr=mkCircle({col:0xffa500,lc:1,L:DB.mk},c.x,c.y,ED.cr,c.z||0);pts=[];tent=null;pushHist('add',[pr]);flash('دایره رسم شد')}else flash('مرکز و شعاع را مشخص کنید')}
+  else if(a==='circr'){const c=pts[0]||tent;if(c&&ED.cr>0){const pr=mkCircle({col:S.dcol||0xffa500,lc:1,L:DB.mk},c.x,c.y,ED.cr,c.z||0);pts=[];tent=null;pushHist('add',[pr]);flash('دایره رسم شد')}else flash('مرکز و شعاع را مشخص کنید')}
   else if(a==='xlh'||a==='xlv'){const c=pts[0]||tent;if(c){const pr=a==='xlh'?mkXline(c.x,c.y,1,0,c.z||0):mkXline(c.x,c.y,0,1,c.z||0);pts=[];tent=null;pushHist('add',[pr]);flash('خط بی‌نهایت رسم شد')}}}
-function edTap(x,y){
+function edTap(x,y,o0){
   const [wx,wy]=s2w(x,y);
+  if(ED.lt!==tool){ED.lt=tool;ED.edges=[];ED.ph='pick'}
+  if(!o0&&!(tool==='brk'&&ed.step>=1)&&S.ask){const c=pickMany(x,y);if(c.length>1){askPick(c,o=>{pickSeg=o._sg||0;edTap(x,y,o)});return}}
   if(tool==='brk'&&ed.step>=1){const sn=snapAt(x,y);
     if(ed.step===1){ed.p1={x:sn.x,y:sn.y};ed.step=2;renderPanel();req();return}
     breakPrim(ed.o,ed.p1,{x:sn.x,y:sn.y});return}
-  const o=pickEntity(x,y);
+  const o=o0||pickEntity(x,y);
   if(!o){flash('شیئی پیدا نشد');return}
+  if((tool==='trm'||tool==='ext')&&S.em&&ED.ph==='pick'){
+    if(o.s!==undefined||o.ann){flash('فقط خط، کمان یا پلی‌لاین به‌عنوان حد انتخاب می‌شود');return}
+    const i=ED.edges.indexOf(o);if(i>=0)ED.edges.splice(i,1);else ED.edges.push(o);
+    flash('حدها: '+ED.edges.length);renderPanel();req();return}
   if(tool==='era'){const L=expandAnn([o]);L.forEach(q=>setDel(q,true));pushHist('del',L);sel=null;flash('پاک شد');renderPanel();req();return}
   if(o.s!==undefined){flash('این ابزار برای متن نیست');return}
   if(o.ann){flash('این شیء بخشی از دایمنشن یا برچسب است');return}
-  if(tool==='trm')trimPrim(o,wx,wy);
-  else if(tool==='ext')extendPrim(o,wx,wy);
+  if(tool==='trm'||tool==='ext'){ED.lim=(S.em&&ED.edges.length)?ED.edges.filter(q=>!q.del):null;try{tool==='trm'?trimPrim(o,wx,wy):extendPrim(o,wx,wy)}finally{ED.lim=null}}
   else if(tool==='xpl')explodePrim(o);
   else if(tool==='brk'){ed.o=o;ed.step=1;sel=o;renderPanel();req()}
   else if(tool==='fil'||tool==='chm'){
@@ -1655,7 +1677,48 @@ function edTap(x,y){
     if(!ed.o){ed.o=o;sel=o;renderPanel();req()}else offsetDo(ed.o,wx,wy)}}
 $('panel').addEventListener('input',e=>{const id=e.target.id,v=parseFloat(e.target.value);
   if(id==='edFr')ED.fr=v>=0?v:0;else if(id==='edD1')ED.d1=v>=0?v:0;else if(id==='edD2')ED.d2=v>=0?v:0;else if(id==='edOd')ED.od=v>0?v:0;else if(id==='cxR'){ED.cr=v>0?v:0;req()}});
+function pickMany(px,py){
+  const [wx,wy]=s2w(px,py),tol=14/view.s,out=[],seen=new Set();
+  for(const p of DB.prims){if(!p.L.on||p.del)continue;const b=p.bb;if(wx<b[0]-tol||wx>b[2]+tol||wy<b[1]-tol||wy>b[3]+tol)continue;
+    const P=p.pts,n=P.length;let bd=tol,bs=-1;
+    if(n===2){const d=Math.hypot(P[0]-wx,P[1]-wy);if(d<bd){bd=d;bs=0}}
+    else{const m=p.closed?n:n-2;for(let i=0;i<m;i+=2){const j=(i+2)%n,d=distSeg(wx,wy,P[i],P[i+1],P[j],P[j+1]);if(d<bd){bd=d;bs=i/2}}}
+    if(bs<0)continue;const k=p.ann||p;if(seen.has(k))continue;seen.add(k);out.push({o:p,sg:bs})}
+  for(const t of DB.texts){if(!t.L.on||t.del)continue;if(Math.hypot(t.x-wx,t.y-wy)<tol){const k=t.ann||t;if(!seen.has(k)){seen.add(k);out.push({o:t,sg:0})}}}
+  return out}
+function objLabel(o){
+  if(o.s!==undefined)return 'متن: '+String(o.s).slice(0,18);
+  const T={LINE:'خط',LWPOLYLINE:'پلی‌لاین',POLYLINE:'پلی‌لاین',CIRCLE:'دایره',ARC:'کمان',SPLINE:'اسپلاین',ELLIPSE:'بیضی',POINT:'نقطه',XLINE:'خط بی‌نهایت',DIM:'اندازه‌گذاری',COORD:'مختصات',INSERT:'بلوک',HATCH:'هاشور'};
+  const ty=o.info&&o.info.type,P=o.pts;let L=0;for(let i=0;i+3<P.length;i+=2)L+=Math.hypot(P[i+2]-P[i],P[i+3]-P[i+1]);
+  return (o.ann?(o.ann.kind==='dim'?'اندازه‌گذاری':o.ann.kind==='coord'?'مختصات':'برچسب'):(T[ty]||ty||'شیء'))+(P.length>2?' — طول '+L.toFixed(S.dec>2?2:S.dec):'')}
+function askPick(c,cb){
+  let h='<h3>کدام شیء؟</h3><div class="sn">چند شیء روی هم هستند؛ یکی را انتخاب کنید (برای خاموش‌کردن این پرسش، کلید «پرسش انتخاب» را بزنید)</div><div class="btns" style="flex-direction:column">';
+  c.forEach((q,i)=>{h+=`<button data-i="${i}" style="text-align:right">${esc(objLabel(q.o))} <span style="opacity:.6">· ${esc(q.o.L.name||'')}</span></button>`});
+  h+='<button id="apX">لغو</button></div>';openSheet(h);
+  const cl=()=>{$('sheet').style.display='none';sel=null;req()};
+  $('sheetBox').onpointerover=e=>{const b=e.target.closest('button[data-i]');if(b){sel=c[+b.dataset.i].o;req()}};
+  $('sheetBox').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='apX'){cl();return}const q=c[+b.dataset.i];if(!q)return;$('sheet').style.display='none';sel=null;cb(Object.assign(q.o.s!==undefined?q.o:q.o,{_sg:q.sg}))}}
+const DPAL=[0xffa500,0xff3b30,0xffd60a,0x34c759,0x00bfff,0x0a84ff,0xbf5af2,0xff2d92,0xffffff,0x8e8e93,0x000000,0x8b5a2b];
+function openDcol(){
+  const hx=v=>'#'+v.toString(16).padStart(6,'0');
+  let h='<h3>رنگ ترسیم</h3><div class="sn">رنگ خط‌ها و شکل‌هایی که از این پس می‌کشید</div><div style="display:flex;flex-wrap:wrap;gap:10px;margin:10px 0">';
+  DPAL.forEach(v=>{h+=`<button data-v="${v}" style="width:38px;height:38px;border-radius:50%;padding:0;background:${hx(v)};border:${(S.dcol||0xffa500)===v?'3px solid #fff':'1px solid #888'}"></button>`});
+  h+=`</div><div class="fl"><label>رنگ دلخواه</label><input type="color" id="dcI" value="${hx(S.dcol||0xffa500)}"></div>`;
+  const mine=[...new Set(selSet)].filter(o=>o.s===undefined&&!o.ann&&o.info&&o.info.mine);
+  if(mine.length)h+=`<div class="btns"><button id="dcA">اعمال روی ${mine.length} شیء انتخاب‌شده</button></div>`;
+  h+='<div class="btns"><button class="pri" id="dcX">بستن</button></div>';openSheet(h);
+  const setC=v=>{S.dcol=v;saveCfg();syncChips();const i=$('dcI');if(i)i.value=hx(v)};
+  $('sheetBox').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.v){setC(+b.dataset.v);[...$('sheetBox').querySelectorAll('button[data-v]')].forEach(x=>x.style.border=x===b?'3px solid #fff':'1px solid #888')}
+    else if(b.id==='dcX')$('sheet').style.display='none';
+    else if(b.id==='dcA'){mine.forEach(p=>recolorPrim(p,S.dcol||0xffa500));req();flash('رنگ اعمال شد');$('sheet').style.display='none'}};
+  $('sheetBox').oninput=e=>{if(e.target.id==='dcI')setC(parseInt(e.target.value.slice(1),16))}}
+function recolorPrim(p,col){
+  const ob=DB.buckets.find(b=>b.list.includes(p));if(ob)ob.list.splice(ob.list.indexOf(p),1);
+  p.col=col;let bk=DB.buckets.find(b=>b.col===col&&(b.lc|0)===(p.lc|0));if(!bk){bk={col,lc:p.lc,list:[]};DB.buckets.push(bk)}bk.list.push(p);dirty()}
 function cxOverlay(live,pts,tent){
+  if((tool==='trm'||tool==='ext')&&S.em&&ED.edges.length){g.save();g.strokeStyle='#00e5ff';g.lineWidth=4;g.globalAlpha=.8;
+    for(const q of ED.edges){if(q.del)continue;const P=q.pts;g.beginPath();for(let i=0;i<P.length;i+=2){const [a,b]=w2s(P[i],P[i+1]);i?g.lineTo(a,b):g.moveTo(a,b)}if(q.closed)g.closePath();g.stroke()}g.restore()}
   if(tool==='circ'){const c=pts[0];let r=0;
     if(c&&live.length>=2)r=Math.hypot(live[1].x-c.x,live[1].y-c.y);else if(c&&ED.cr>0)r=ED.cr;
     if(c&&r>0){const [a,b]=w2s(c.x,c.y);g.save();g.strokeStyle='#ffd23f';g.lineWidth=2;g.setLineDash([6,4]);g.beginPath();g.arc(a,b,r*view.s,0,7);g.stroke();
@@ -1678,13 +1741,14 @@ function drawTexts(s,x0,y0,x1,y1,w2s){
     const xl=t.ah==='center'?sx-w/2:t.ah==='right'?sx-w:sx;return [xl,sy-hh,xl+w,sy+hh*0.2]};
   const put=r=>{for(let gx=Math.floor(r[0]/CS);gx<=Math.floor(r[2]/CS);gx++)for(let gy=Math.floor(r[1]/CS);gy<=Math.floor(r[3]/CS);gy++){const k=gx+','+gy;let a=grid.get(k);if(!a)grid.set(k,a=[]);a.push(r)}};
   const hit=r=>{for(let gx=Math.floor(r[0]/CS);gx<=Math.floor(r[2]/CS);gx++)for(let gy=Math.floor(r[1]/CS);gy<=Math.floor(r[3]/CS);gy++){const a=grid.get(gx+','+gy);if(a)for(const q of a)if(!(q[2]<r[0]||q[0]>r[2]||q[3]<r[1]||q[1]>r[3]))return true}return false};
-  const small=[];
+  const small=[],fixed=S.txm==='fixed',fp=+S.txf||11;
   for(const t of DB.texts){
-    if(!t.L.on||t.del)continue;const px=t.h*s,mg=t.h*40;if(t.x<x0-mg||t.x>x1+mg||t.y<y0-mg||t.y>y1+mg)continue;
-    if(px>=lo){const [sx,sy]=w2s(t.x,t.y);paintText(t,s,sx,sy,dispCol(t.col));if(px>=4)put(rectOf(t,px,sx,sy))}
-    else if(mn>0&&px>=mn*0.3)small.push(t)}
-  small.sort((a,b)=>b.h-a.h||a.x-b.x||a.y-b.y);
-  for(const t of small){const [sx,sy]=w2s(t.x,t.y),r=rectOf(t,mn,sx,sy);if(hit(r))continue;put(r);paintText(t,mn/t.h,sx,sy,dispCol(t.col),true)}}
+    if(!t.L.on||t.del)continue;const px=t.h*s,mg=t.h*40+(fixed?fp*6/s:0);if(t.x<x0-mg||t.x>x1+mg||t.y<y0-mg||t.y>y1+mg)continue;
+    if(t.mine||!fixed){
+      if(px>=Math.max(mn,3.5)){const [sx,sy]=w2s(t.x,t.y);paintText(t,s,sx,sy,dispCol(t.col));if(px>=4)put(rectOf(t,px,sx,sy))}}
+    else small.push(t)}
+  if(fixed){small.sort((a,b)=>b.h-a.h||a.x-b.x||a.y-b.y);
+    for(const t of small){const [sx,sy]=w2s(t.x,t.y),r=rectOf(t,fp,sx,sy);if(hit(r))continue;put(r);paintText(t,fp/t.h,sx,sy,dispCol(t.col),true)}}}
 
 /* ---- حالت خواندنی / ویرایش ---- */
 const VIEW_OK={pan:1,id:1,dist:1,area:1,angle:1,prop:1,exp:1};
@@ -1725,9 +1789,12 @@ function openSettings(tab){
   if(setTab==='disp')b=L('تعداد رقم اعشار',`<select id="sDec">${[0,1,2,3,4,5,6].map(n=>`<option ${n===S.dec?'selected':''}>${n}</option>`).join('')}</select>`)+CK('sD','پس‌زمینه‌ی تیره',S.dark)
     +L('حالت برنامه',`<select id="sMode">${opts({edit:'ویرایش',view:'خواندنی (فقط نمایش و اندازه‌گیری)'},S.mode)}</select>`)
     +L('اندازه‌ی ذره‌بین',`<select id="sLps">${opts({s:'کوچک',m:'متوسط',l:'بزرگ'},S.lps)}</select>`)+L('بزرگ‌نمایی ذره‌بین',`<select id="sLpz">${opts({3:'۳ برابر',4:'۴ برابر',6:'۶ برابر',8:'۸ برابر',10:'۱۰ برابر',14:'۱۴ برابر'},S.lpz)}</select>`)
-    +L('حداقل اندازه‌ی متن روی صفحه',`<select id="sMin">${opts({0:'خاموش',6:'۶ پیکسل',8:'۸ پیکسل',10:'۱۰ پیکسل',12:'۱۲ پیکسل',14:'۱۴ پیکسل'},S.minTxt)}</select>`)
-    +'<div class="sn">متن‌های ریزتر از این اندازه، با لبه‌ی روشن و بدون روی هم افتادن بزرگ می‌شوند؛ متن‌های خیلی ریز و شلوغ دیده نمی‌شوند تا بزرگ‌نمایی کنید.</div>';
-  else if(setTab==='txt')b=CK('sCbg','پس‌زمینه برای متن مختصات (فقط به اندازه‌ی خود متن؛ خوانایی در جاهای شلوغ)',S.cbg)+L('فونت متن‌های نقشه',`<select id="sFont">${opts(FONTS,S.font)}</select>`)+L('فونت حروف لاتین و اعداد انگلیسی',`<select id="sLat">${opts(LATS,S.lat)}</select>`)
+    +L('شدت رنگ‌های نقشه',`<select id="sCint">${opts({0:'کامل (مثل خود فایل)',1:'ملایم',2:'خیلی ملایم'},S.cint)}</select>`)
+    +CK('sShDef','نمایش لایه‌ی Defpoints (نقطه‌های کمکی نرم‌افزار)',S.showDef)+CK('sShPts','نمایش نقطه‌ها (ضربدرهای شیء POINT)',S.showPts)
+    +'<div class="sn">پنهان‌کردن فقط نمایش را عوض می‌کند و چیزی از فایل پاک نمی‌شود.</div>';
+  else if(setTab==='txt')b=L('حالت نمایش نوشته‌ها',`<select id="sTxm">${opts({fixed:'اندازه‌ی ثابت روی صفحه (خوانا در هر زوم)',real:'اندازه‌ی واقعی (با زوم بزرگ و کوچک می‌شود)'},S.txm)}</select>`)
+    +(S.txm==='fixed'?L('اندازه‌ی ثابت نوشته',`<select id="sTxf">${opts({9:'۹',10:'۱۰',11:'۱۱',12:'۱۲',14:'۱۴',16:'۱۶'},S.txf)}</select>`)+'<div class="sn">نوشته‌های روی‌هم‌افتاده پنهان می‌شوند؛ با بزرگ‌نمایی بیشتر دیده می‌شوند. نوشته‌هایی که خودتان می‌گذارید همیشه اندازه‌ی واقعی دارند.</div>':L('حداقل اندازه‌ی نمایش نوشته',`<select id="sMin">${opts({0:'خاموش',4:'۴ پیکسل',6:'۶ پیکسل',8:'۸ پیکسل',10:'۱۰ پیکسل'},S.minTxt)}</select>`)+'<div class="sn">نوشته‌ای که روی صفحه ریزتر از این اندازه شود پنهان می‌شود؛ هیچ نوشته‌ای بزرگ نمی‌شود.</div>')
+    +CK('sCbg','پس‌زمینه برای متن مختصات (فقط به اندازه‌ی خود متن؛ خوانایی در جاهای شلوغ)',S.cbg)+L('فونت متن‌های نقشه',`<select id="sFont">${opts(FONTS,S.font)}</select>`)+L('فونت حروف لاتین و اعداد انگلیسی',`<select id="sLat">${opts(LATS,S.lat)}</select>`)
     +L('ترتیب حروف فارسی',`<select id="sPtx">${opts({normal:'عادی',rev:'وارونه (اگر متن برعکس دیده می‌شود)'},S.ptxt)}</select>`)
     +'<div class="sn">فونت‌های فارسی فقط حروف فارسی و عدد را عوض می‌کنند؛ برای حروف لاتین فونت جدا انتخاب کنید.</div>';
   else if(setTab==='snap')b=CK('sSnap','فعال بودن اسنپ',S.snap)+CK('sE','اسنپ به انتها / رأس / نقطه‌ی درج',S.snapE)+CK('sM','اسنپ به وسط',S.snapM)+CK('sC','اسنپ به مرکز دایره/کمان',S.snapC)+CK('sPt','اسنپ به نقطه (POINT) و نقطه‌ی درج',S.snapPt)+CK('sP','اسنپ عمود (از نقطه‌ی قبلی روی خط)',S.snapP)+CK('sX','اسنپ تقاطع',S.snapX)+CK('sQ','اسنپ ربع دایره (چهار نقطه‌ی اصلی)',S.snapQ)+CK('sN','اسنپ نزدیک‌ترین نقطه روی شیء',S.snapN)+'<div class="sn">اسنپ‌های عمود و تقاطع وقتی کار می‌کنند که اسنپ کلی روشن باشد. اسنپ عمود بعد از نقطه‌ی اول فعال می‌شود.</div>';
@@ -1739,7 +1806,8 @@ function openSettings(tab){
   bx.querySelectorAll('[data-tab]').forEach(t=>t.onclick=()=>openSettings(t.dataset.tab));
   bx.onchange=()=>{const g2=id=>$(id);
     if(g2('sDec'))S.dec=+g2('sDec').value;if(g2('sSnap'))S.snap=g2('sSnap').checked;if(g2('sE'))S.snapE=g2('sE').checked;if(g2('sM'))S.snapM=g2('sM').checked;if(g2('sC'))S.snapC=g2('sC').checked;
-    if(g2('sD'))S.dark=g2('sD').checked;if(g2('sFont'))S.font=g2('sFont').value;if(g2('sLat'))S.lat=g2('sLat').value;if(g2('sPtx'))S.ptxt=g2('sPtx').value;if(g2('sMin'))S.minTxt=+g2('sMin').value;
+    if(g2('sD'))S.dark=g2('sD').checked;if(g2('sFont'))S.font=g2('sFont').value;if(g2('sLat'))S.lat=g2('sLat').value;if(g2('sPtx'))S.ptxt=g2('sPtx').value;if(g2('sMin'))S.minTxt=+g2('sMin').value;if(g2('sCint')){S.cint=+g2('sCint').value;_cc.clear()}if(g2('sShPts'))S.showPts=g2('sShPts').checked;if(g2('sTxm')&&g2('sTxm').value!==S.txm){S.txm=g2('sTxm').value;setTimeout(()=>openSettings('txt'),0)}if(g2('sTxf'))S.txf=+g2('sTxf').value;
+    if(g2('sShDef')){S.showDef=g2('sShDef').checked;if(DB)DB.layers.forEach(l=>{if(/^defpoints$/i.test(l.name))l.on=S.showDef})}
     if(g2('sCbg'))S.cbg=g2('sCbg').checked;if(g2('sPt'))S.snapPt=g2('sPt').checked;if(g2('sP'))S.snapP=g2('sP').checked;if(g2('sX'))S.snapX=g2('sX').checked;if(g2('sQ'))S.snapQ=g2('sQ').checked;if(g2('sN'))S.snapN=g2('sN').checked;if(g2('sLps'))S.lps=g2('sLps').value;if(g2('sLpz'))S.lpz=+g2('sLpz').value;
     if(g2('sMode')&&g2('sMode').value!==S.mode){S.mode=g2('sMode').value;setTool('pan');applyMode()}
     syncChips();saveCfg();renderPanel();req()};
@@ -2007,7 +2075,7 @@ function showWelcome(){
   let seen=null;try{seen=localStorage.getItem('mv_wel')}catch(_){}
   if(seen||DB)return;
   const d=document.createElement('div');d.id='wel';
-  d.innerHTML=`<b>خوش آمدید 👋</b>
+  d.innerHTML=`<b>به IDCAD خوش آمدید 👋</b>
   <ol><li>دکمه‌ی «باز» (بالا، سمت راست) را بزنید و فایل نقشه را انتخاب کنید.</li>
   <li>فایل DXF مستقیم باز می‌شود. فایل DWG خودکار به DXF تبدیل می‌شود؛ بار اول اینترنت لازم است و بعد از آن بدون اینترنت هم کار می‌کند.</li>
   <li>برای ذخیره‌ی تبدیل‌شده یا تغییرات، دکمه‌ی 💾 را بزنید؛ دفعه‌ی بعد از فهرست «نقشه‌های ذخیره‌شده» باز می‌شود.</li>
