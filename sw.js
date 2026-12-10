@@ -1,4 +1,4 @@
-const V='mapviewer-1.7.0';
+const V='mapviewer-1.8.0';
 const CORE=["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png"];
 const FONTS=["fonts/naz.ttf", "fonts/nazb.ttf", "fonts/titr.ttf", "fonts/lotus.ttf", "fonts/zar.ttf", "fonts/yagut.ttf", "fonts/mitra.ttf", "fonts/traffic.ttf", "fonts/calibri.ttf", "fonts/calibrib.ttf", "fonts/calibrii.ttf", "fonts/calibriz.ttf"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(async c=>{
