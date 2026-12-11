@@ -185,6 +185,18 @@ body.noDB #chips{display:none!important}
 #app{position:fixed;top:0;left:0;right:0;bottom:0;height:auto}
 html{background:var(--bar)}
 #tools{padding-bottom:env(safe-area-inset-bottom)}
+
+#chips{top:8px!important;bottom:auto!important;left:8px!important;right:auto!important;overflow:hidden;transition:max-width .28s ease;max-width:320px!important;align-items:center}
+#chips.shut{max-width:36px!important}
+#chips.shut button:not(.tog){display:none!important}
+#chips .tog{background:rgba(30,35,43,.88)}#chips .tog svg{transition:transform .28s}#chips:not(.shut) .tog svg{transform:rotate(180deg)}
+#chips.shut .tog[data-n]:not([data-n=""])::after{content:attr(data-n);position:absolute;font-size:9px;top:-1px;right:-1px;background:var(--ok);color:#04121f;border-radius:50%;width:13px;height:13px;line-height:13px;font-weight:700}
+#chips .tog{position:relative}
+#chips button.on{background:rgba(30,35,43,.92)!important;border:2px solid #33c27f!important;color:#fff!important}
+#chips button.on svg{color:#fff;stroke:#fff}
+#sheetBox.setbox{height:min(78vh,560px)}
+label.lr{flex-direction:row-reverse}
+.lr select,.lr input[type=number],.lr input[type=text]{text-align:left;direction:ltr}
 </style>
 </head>
 <body>
@@ -441,7 +453,7 @@ const $=id=>document.getElementById(id);
 const cv=$('cv');let g=cv.getContext('2d');
 let W=0,H=0,dpr=1,DB=null,fileName='—';
 const view={cx:0,cy:0,s:1};
-const APP_VER='1.8.0';
+const APP_VER='1.9.0';
 const S={dec:3,snap:true,snapE:true,snapM:true,snapC:true,dark:true,ortho:false,lw:false,font:'naz',lat:'sans',ptxt:'normal',minTxt:0,mode:'edit',dlm:'auto',dom:'auto',pmin:false,idq:true,cbg:true,lps:'m',lpz:6,snapPt:true,snapP:true,snapX:true,snapQ:true,snapN:false,cint:1,showDef:false,showPts:true,txm:'fixed',txf:11,rep:false,ask:true,dcol:0xffa500,imm:true,auto:true,autoSec:30};
 const FONTS={naz:'نازنین',nazb:'نازنین پررنگ',titr:'تیتر',lotus:'لوتوس',zar:'زر',yagut:'یاقوت',mitra:'میترا',traffic:'ترافیک',calibri:'کالیبری (لاتین)',sys:'فونت سیستم'};
 const LATS={sans:'بدون سر (ساده)',serif:'سریف (کتابی)',mono:'هم‌عرض',cur:'دست‌نویس',cal:'کالیبری'};const LATF={cal:"'F_calibri',Calibri,Carlito,Tahoma,sans-serif",sans:"Tahoma,'DejaVu Sans',Arial,sans-serif",serif:"Georgia,'Times New Roman','DejaVu Serif',serif",mono:"Menlo,Consolas,'Courier New',monospace",cur:"'Snell Roundhand','Comic Sans MS',cursive"};
@@ -670,11 +682,11 @@ function entInfo(p){const P=p.pts,n=P.length;let len=p.info.len;
   let area=p.info.area;if(area===undefined&&p.closed&&n>=6){const q=[];for(let i=0;i<n;i+=2)q.push({x:P[i],y:P[i+1]});area=polyArea(q)}
   return {len,area}}
 function renderPanel(){
-  const P=$('panel');if(tool==='pan'||!DB||(tool==='sel'&&!selSet.length&&!sel)){P.style.display='none';placeChips();return}
+  const P=$('panel');if(tool==='pan'||!DB||(tool==='sel'&&!selSet.length&&!sel&&!XPC)){P.style.display='none';placeChips();return}
   P.style.display='block';const {pts,tent,log}=curState();const live=tent?pts.concat([tent]):pts.slice();let h='';
   const u=UNITS[DB.units]||'';
   if(tool==='id'){
-    if(tent){h+=row('X',f(tent.x))+row('Y',f(tent.y))+row('Z',f(tent.z))+`<div class="sn">${snapName(tent.t)}</div>`}
+    if(tent){h+=`<div class="sn">${snapName(tent.t)}</div>`}
     else h+='<div class="hint">روی نقشه ضربه بزنید تا مختصات نقطه نمایش داده شود. برای دقت بیشتر انگشت را نگه دارید تا ذره‌بین بیاید؛ با رها کردن، نقطه ثبت می‌شود. نقطه روی گوشه‌ها، وسط‌ها و تقاطع‌ها می‌چسبد (کلید «اسنپ»). «ثبت در لیست» چند نقطه را نگه می‌دارد و «کپی» همه را برمی‌دارد</div>';
     if(log.length)h+=`<div class="sn">لیست ذخیره‌شده: ${log.length} نقطه</div>`;
     h+=`<label class="lr"><input type="checkbox" id="idq" ${S.idq?'checked':''}><span class="nm" style="direction:rtl;text-align:right">نمایش مختصات روی نقشه</span></label>`;
@@ -721,17 +733,13 @@ function renderPanel(){
   else if(DIMT[tool]){h+=dimPanel(live,pts,tent)}
   else if(tool==='coord'){h+=coordPanel(tent)}
   else if(tool==='circ'||tool==='xl'){h+=cxPanel()}
-  else if(EDT[tool]||tool==='mov'||tool==='cpy'||tool==='rot'||tool==='scl'||tool==='tbl'){h+=edPanel()}
+  else if(NEWT[tool]){h+=NEWT[tool].panel()}
+  else if(EDT[tool]||tool==='mov'||tool==='cpy'||tool==='rot'||tool==='scl'||tool==='tbl'||(NEWT[tool]&&NEWT[tool].pts)){h+=edPanel()}
   else if(tool==='sel'){h+=selPanel()}
   else if(tool==='exp'){h+=expPanel()}
   else if(tool==='text'){
-    const th=(S.th>0)?S.th:'';
-    if(!tent)h+='<div class="hint">محل متن را روی نقشه مشخص کنید (ضربه یا نگه‌داشتن)</div>';
-    else h+=row('X',f(tent.x))+row('Y',f(tent.y))+row('Z',f(tent.z));
-    h+=`<div class="fl"><label for="tH">ارتفاع (خالی = از استایل)</label><input type="number" id="tH" inputmode="decimal" step="any" value="${th}"></div>`;
-    h+=`<div class="fl"><label>استایل</label><select id="tTs">${TS.map((x,i)=>`<option value="${i}" ${i===tsi?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div>`;
-    h+=`<div class="fl"><input type="text" id="tT" placeholder="متن دلخواه" value="${esc(S.tt||'')}"></div>`;
-    h+=btns([['ttxt','درج متن',!tent,1],['tstyle','🔤 استایل متن'],['clear','لغو',!tent]]);}
+    h+='<div class="hint keep">'+(TXB.p?'گوشه‌ی دوم کادر متن را بزنید؛ برای متن یک‌خطی همان نقطه را دوباره بزنید':'گوشه‌ی اول کادر متن را روی نقشه بزنید')+'</div>';
+    h+=btns([['tstyle','🔤 استایل متن']]);}
   P.innerHTML='<div class="grab"></div>'+(S.imm!==false?hintImm(h):h).replace(/class="hint"/g,'class="hint keep"');P.classList.toggle('min',!!S.pmin);panelExtras();placeChips();}
 function copyText(){
   const live=tent?pts.concat([tent]):pts.slice();let t='';
@@ -751,10 +759,12 @@ function onTap(x,y){
     const o=pickEntity(x,y);
     if(!o)selSet=[];else{const L=expandAnn([o]);selSet=selSet.includes(o)?selSet.filter(q=>!L.includes(q)):selSet.concat(L.filter(q=>!selSet.includes(q)))}}
   else if(EDT[tool]){edTap(x,y);return}
+  else if(NEWT[tool]&&NEWT[tool].tap){NEWT[tool].tap(x,y);return}
   else if(tool==='prop'){sel=pickEntity(x,y);selSeg=pickSeg}
   else if(tool==='darc'&&!dimArc){const o=pickEntity(x,y);selSeg=pickSeg;const C=(o&&o.s===undefined)?arcOf(o):null;
     if(C){sel=o;dimArc=C}else flash('این شیء کمان یا دایره نیست')}
   else{tent=snapAt(x,y);tentT=null;hover=null;if(tool==='coord'){if(CI.auto)insertCoord();else S.pmin=true}
+    else if(tool==='text'&&tent){textTap()}
     else if(S.imm!==false&&tool!=='id'&&tool!=='text'&&tent){if(tool==='angle'&&pts.length>=3)pts=[];pts.push(tent);tent=null;autoDraw()}viewAuto()}
   renderPanel();req()}
 $('panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
@@ -828,7 +838,7 @@ function addUserText(x,y,z,h,s,o){o=o||{};
   DB.texts.push(tx);L.count++;DB.sx.push(x);DB.sy.push(y);DB.sz.push(z||0);DB.st.push('i');DB.sl.push(L);DB.so.push(tx);return tx}
 function autoDraw(){
   if(DIMT[tool]){dimAuto();return}
-  if(tool==='circ'||tool==='xl'||tool==='mov'||tool==='cpy'||tool==='rot'||tool==='scl'||tool==='tbl'){cxAuto();return}
+  if(tool==='circ'||tool==='xl'||tool==='mov'||tool==='cpy'||tool==='rot'||tool==='scl'||tool==='tbl'||(NEWT[tool]&&NEWT[tool].pts)){cxAuto();return}
   if(tool==='line'&&pts.length>=2){
     const a=pts[0],b=pts[1],za=a.z||0,zb=b.z||0;
     const pr=addUserPrim([a.x,a.y,b.x,b.y],false,'LINE',{z:[za,zb]},[[a.x,a.y,za,'e'],[b.x,b.y,zb,'e'],[(a.x+b.x)/2,(a.y+b.y)/2,(za+zb)/2,'m']]);
@@ -946,7 +956,7 @@ const byId=(L,id)=>L.find(x=>x.id===id)||L[0];
 const tsById=id=>byId(TS,id),dsById=id=>byId(DSL,id),csById=id=>byId(CSL,id);
 const dsCur=()=>DSL[dsi]||DSL[0],csCur=()=>CSL[csi]||CSL[0],tsCur=()=>TS[tsi]||TS[0];
 const uid=()=>'s'+Math.random().toString(36).slice(2,8);
-const NEWS=['نوشته‌های فارسی با فونت‌های کاتب، نسخ و… درست و خوانا نمایش داده می‌شوند','ابزارهای چرخش و مقیاس (با مرجع و بدون مرجع، با گزینه‌ی کپی)؛ برچسب‌ها و دایمنشن‌ها هم تغییر می‌کنند','ویرایش ویژگی‌ها: مختصات، شعاع، طول، زاویه، رنگ، لایه و ضخامت هر شیء، حتی رأس‌های پلی‌لاین','جدول مختصات از نقطه‌های ثبت‌شده در لیست (شماره، X، Y، Z) و درج روی نقشه','آفست با انتخاب سمت انجام می‌شود؛ فیلت و چمفر روی دو پاره‌خط یک پلی‌لاین هم کار می‌کند','دکمه‌ی ✕: بار اول مرحله‌ی جاری را لغو می‌کند، بار دوم از دستور خارج می‌شود','صفحه‌ی اول: کارهای ذخیره‌شده به‌صورت کاشی‌های افقی بالای صفحه (یک یا دو ردیف، در تنظیمات)','اصلاح نوار تیره‌ی پایین صفحه در حالت نصب‌شده روی گوشی']
+const NEWS=['ارتفاع نقطه و پروفیل طولی از خط‌ها، منحنی‌ها و نقطه‌های دارای ارتفاع؛ درج پروفیل روی نقشه','وارد کردن نقطه از فایل متنی با سبک برچسب (شماره، ارتفاع، توضیح)','مکان من روی نقشه (UTM) و پیاده‌سازی تا نقطه‌ی هدف','ویرایش پلی‌لاین: الحاق، بستن، افزودن، حذف و جابه‌جایی رأس','قرینه، آرایه (مستطیلی و قطبی)، کشش و تطبیق ویژگی','دایمنشن شعاع، قطر و زاویه؛ انتخاب سریع و مجموع طول','چرخش و مقیاس با اهرم زنده و پیش‌نمایش؛ انتخاب داخل خود دستور','متن آزاد با کادر و صفحه‌کلید (فارسی و English)؛ نوشته‌های کاتب با فونت خطی درست خوانده می‌شوند','دکمه‌های پنل با نماد؛ کرکره‌ی کلیدهای اسنپ و عمود در گوشه‌ی بالا-چپ؛ ویژگی‌ها بی‌نیاز از تأیید','اصلاح منفجر کردن کمان، اکستند تا ضلع خود پلی‌لاین و نوار پایین صفحه']
 
 /* ---- متن ---- */
 function paintText(t,s,sx,sy,col,halo){
@@ -977,7 +987,7 @@ function loadFonts(){if(!document.fonts)return;Object.keys(FONTS).forEach(k=>{if
 /* ---- عمود ---- */
 function orthoRef(){
   if(!S.ortho||(prec&&prec.drag&&prec.drag.k!=='tent'))return null;
-  if((tool==='dist'||tool==='area'||tool==='line'||tool==='pl'||tool==='xl'||tool==='mov'||tool==='cpy'||tool==='rot'||tool==='scl'||tool==='tbl')&&pts.length)return pts[pts.length-1];
+  if((tool==='dist'||tool==='area'||tool==='line'||tool==='pl'||tool==='xl'||tool==='mov'||tool==='cpy'||tool==='rot'||tool==='scl'||tool==='tbl'||(NEWT[tool]&&NEWT[tool].pts))&&pts.length)return pts[pts.length-1];
   if((tool==='dal'||tool==='dli')&&pts.length===1)return pts[0];
   return null}
 
@@ -995,7 +1005,7 @@ function annGeo(a){
   if(a.kind==='dim'){const ds=dsById(a.ds),g2=dimGeom(a.dk,a.pts,a.arc,ds,a.h0,a.mode);if(!g2||!g2.txt)return null;
     const ts=tsById(ds.ts);g2.txts=[Object.assign({z:a.pts[0].z||0,h:g2.h,f:ts.font,xs:ts.xs},g2.txt)];g2.col=ds.col;return g2}
   if(a.kind==='coord')return coordGeo(a);
-  if(a.kind==='text')return textGeo(a);if(a.kind==='table')return tableGeo(a);return null}
+  if(a.kind==='text')return textGeo(a);if(a.kind==='table')return tableGeo(a);if(a.kind==='rdim')return rdimGeo(a);return null}
 function setDel(o,v){o.del=v;if(o.isAnn)o.objs.forEach(x=>x.del=v)}
 let redoS=[];
 function pushHist(kind,items,extra){redoS=[];hist.push(Object.assign({kind,items},extra||{}));if(hist.length>300)hist.shift();updUndo();dirty();
@@ -1141,13 +1151,13 @@ function dimPanel(live,pts,tent){
 /* ---- برچسب مختصات و متن ---- */
 const PRESETS=[['X Y Z','X={x}\\nY={y}\\nZ={z}'],['فقط X و Y','X={x}\\nY={y}'],['شماره + X Y Z','{id}\\nX={x}\\nY={y}\\nZ={z}'],['شماره + Z','{id}  {z}'],['فقط شماره','{id}'],['فقط ارتفاع Z','{z}'],['شمال / شرق / ارتفاع','N={y}\\nE={x}\\nZ={z}'],['یک‌خطی','{id}, {x}, {y}, {z}']];
 function fillTpl(cs,p,n){const dec=cs.dec>=0?cs.dec:S.dec,id=(cs.pre||'')+n;
-  return cs.tpl.replace(/\\n/g,'\n').replace(/\{id\}/g,id).replace(/\{n\}/g,n).replace(/\{x\}/g,p.x.toFixed(dec)).replace(/\{y\}/g,p.y.toFixed(dec)).replace(/\{z\}/g,(p.z||0).toFixed(dec))}
+  return cs.tpl.replace(/\\n/g,'\n').replace(/\{id\}/g,id).replace(/\{n\}/g,n).replace(/\{x\}/g,p.x.toFixed(dec)).replace(/\{y\}/g,p.y.toFixed(dec)).replace(/\{z\}/g,(p.z||0).toFixed(dec)).replace(/\{d\}/g,p.d||'')}
 const csH=a=>{const cs=csById(a.cs),ts=tsById(cs.ts);return cs.h>0?cs.h:(ts.h>0?ts.h:a.h0)};
 function mapH(){if(!DB)return autoH();if(DB.cH>0)return DB.cH;const e=DB.anns.find(x=>x.kind==='coord'&&x.h0>0);DB.cH=e?e.h0:autoH();return DB.cH}
 function tplRuns(cs,p,n,cc){
-  const dec=cs.dec>=0?cs.dec:S.dec,id=(cs.pre||'')+n,val={id,n:String(n),x:p.x.toFixed(dec),y:p.y.toFixed(dec),z:(p.z||0).toFixed(dec)},out=[];
+  const dec=cs.dec>=0?cs.dec:S.dec,id=(cs.pre||'')+n,val={id,n:String(n),x:p.x.toFixed(dec),y:p.y.toFixed(dec),z:(p.z||0).toFixed(dec),d:p.d||''},out=[];
   for(const line of cs.tpl.replace(/\\n/g,'\n').split('\n')){
-    const parts=line.split(/(\{id\}|\{n\}|\{x\}|\{y\}|\{z\})/);let first=null;
+    const parts=line.split(/(\{id\}|\{n\}|\{x\}|\{y\}|\{z\}|\{d\})/);let first=null;
     for(const q of parts){const m=/^\{(\w+)\}$/.exec(q);if(m){first=m[1]==='n'?'id':m[1];break}}
     const base=cc(first||'t'),runs=[];
     for(const q of parts){if(!q)continue;const m=/^\{(\w+)\}$/.exec(q);if(m)runs.push([val[m[1]],cc(m[1]==='n'?'id':m[1])]);else runs.push([q,base])}
@@ -1178,7 +1188,7 @@ function coordGeo(a){
 function textGeo(a){
   const ts=tsById(a.ts),h=ts.h>0?ts.h:a.h0,p=a.p,z=p.z||0;
   return {polys:[{f:[p.x,p.y],closed:false,type:'POINT',z:[z],sn:[[p.x,p.y,z,'n']]}],
-    txts:[{x:p.x+h*.3,y:p.y+h*.3,z,h,s:a.s,rot:0,ah:'left',av:'alphabetic',f:ts.font,xs:ts.xs}],col:0xffa500,h}}
+    txts:[a.box?{x:p.x+(a.ah==='right'?-h*.3:h*.3),y:p.y-h*1.0,z,h,s:a.s,rot:0,ah:a.ah||'left',av:'alphabetic',f:ts.font,xs:ts.xs}:{x:p.x+h*.3,y:p.y+h*.3,z,h,s:a.s,rot:0,ah:'left',av:'alphabetic',f:ts.font,xs:ts.xs}],col:0xffa500,h}}
 function insertCoord(p,tp){p=p||tent;if(!p)return;const cs=csCur();
   const a=newAnn('coord',{pt:cl(p),cs:cs.id,n:CI.n,h0:mapH()});
   if(cs.leader!=='none')a.tp=tp||tentT||defTp(p,csH(a));
@@ -1189,7 +1199,6 @@ function coordPanel(tent){
   h+=`<div class="fl"><label>سبک</label><select id="cSel">${CSL.map((x,i)=>`<option value="${i}" ${i===csi?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div>`;
   h+=`<div class="fl"><label>شماره‌ی بعدی</label><input type="number" id="cN" style="width:90px" value="${CI.n}"><label class="lr" style="border:0;padding:0"><input type="checkbox" id="cAuto" ${CI.auto?'checked':''}> درج خودکار</label></div>`;
   if(tent){const a={kind:'coord',pt:tent,cs:cs.id,n:CI.n,h0:mapH()};
-    h+=`<div class="r keep"><span>پیش‌نمایش</span><b dir="ltr">${esc(fillTpl(cs,tent,CI.n).split('\n').join(' ⏎ '))}</b></div>`;
     if(cs.leader!=='none')h+='<div class="hint keep">متن مختصات را با کشیدن انگشت روی دایره‌ی زرد کنار آن جابه‌جا کنید، سپس «درج» را بزنید. اگر «درج خودکار» روشن باشد، با هر ضربه بلافاصله درج می‌شود</div>'}
   else h+='<div class="hint">محل نقطه‌ی مورد نظر را روی نقشه مشخص کنید (ضربه یا نگه‌داشتن با ذره‌بین)؛ سپس متن مختصات را بکشید تا هر جا خواستید قرار گیرد و «درج» را بزنید. سبک (رنگ، اندازه، قالب) از «تنظیم سبک» است</div>';
   return h+btns([['ins','＋ درج',!tent,1],['cstyle','🧭 تنظیم سبک'],['cnreset','شماره از اول'],['clear','لغو',!tent]])}
@@ -1212,13 +1221,16 @@ function endDrag(ok){const d=dragT;if(!d)return;if(!ok){cancelDrag();return}drag
   if(d.k==='cp'){const a=d.a;regen(a);selSet=a.objs.slice();pushHist('dprop',[],{a,from:d.from})}
   renderPanel();req()}
 
+const NEWT={};const XFT=new Set(['mov','cpy','rot','scl','mir','arr','pjn']);
+let XPC=null;
 /* ---- گروه‌های ابزار ---- */
 const GROUPS=[
- {id:'meas',ic:'📏',nm:'اندازه',items:[['id','📍','مختصات'],['dist','📏','فاصله'],['area','⬚','مساحت'],['angle','∠','زاویه'],['prop','ℹ️','ویژگی']]},
- {id:'dim',ic:'📐',nm:'دایمنشن',items:[['dal','↗','مایل'],['dli','↔','مستقیم'],['darc','⌒','ارک'],['dord','⊢','اورینت'],['@ds','🎨','استایل دایمنشن']]},
+ {id:'meas',ic:'📏',nm:'اندازه',items:[['id','📍','مختصات'],['dist','📏','فاصله'],['area','⬚','مساحت'],['angle','∠','زاویه'],['prop','ℹ️','ویژگی'],['elv','⛰','ارتفاع نقطه'],['prf','⌇','پروفیل'],['loc','◎','مکان من']]},
+ {id:'dim',ic:'📐',nm:'دایمنشن',items:[['dal','↗','مایل'],['dli','↔','مستقیم'],['darc','⌒','ارک'],['dord','⊢','اورینت'],['drad','R','شعاع'],['ddia','Ø','قطر'],['dang','∠','زاویه'],['@ds','🎨','استایل دایمنشن']]},
  {id:'draw',ic:'✏️',nm:'ترسیم',items:[['line','╱','خط'],['pl','⌇','پلی‌لاین'],['arc','◠','کمان'],['circ','◯','دایره'],['xl','⟷','خط بی‌نهایت']]},
- {id:'edit',ic:'✂️',nm:'ویرایش',items:[['era','🧽','پاک‌کن'],['trm','✂','تریم'],['ext','⇥','اکستند'],['brk','⎯ ⎯','بریک'],['fil','◜','فیلت'],['chm','◢','چمفر'],['off','⫽','آفست'],['xpl','💥','منفجر'],['mov','✥','جابجایی'],['cpy','⧉','کپی'],['rot','⟳','چرخش'],['scl','⤢','مقیاس']]},
- {id:'ins',ic:'Aa',nm:'درج',items:[['coord','＋','مختصات / شناسه'],['text','Aa','متن آزاد'],['@cs','🧭','سبک مختصات'],['@ts','🔤','استایل متن']]}];
+ {id:'edit',ic:'✂️',nm:'ویرایش',items:[['era','🧽','پاک‌کن'],['trm','✂','تریم'],['ext','⇥','اکستند'],['brk','⎯ ⎯','بریک'],['fil','◜','فیلت'],['chm','◢','چمفر'],['off','⫽','آفست'],['xpl','💥','منفجر'],['mov','✥','جابجایی'],['cpy','⧉','کپی'],['rot','⟳','چرخش'],['scl','⤢','مقیاس'],['mir','⇋','قرینه'],['arr','▦','آرایه'],['str','⇲','کشش'],['mat','🖌','تطبیق ویژگی']]},
+ {id:'ple',ic:'⌇',nm:'پلی‌لاین',items:[['pjn','⊕','الحاق'],['pcl','◌','بستن'],['pva','＋','افزودن رأس'],['pvr','－','حذف رأس'],['pvm','✥','جابجایی رأس']]},
+ {id:'ins',ic:'Aa',nm:'درج',items:[['coord','＋','مختصات / شناسه'],['text','Aa','متن آزاد'],['pimp','⤓','وارد کردن نقطه'],['@cs','🧭','سبک مختصات'],['@ts','🔤','استایل متن']]}];
 const TN={exp:'خروجی',pan:'حرکت',sel:'انتخاب'};GROUPS.forEach(G=>{if(G.t)TN[G.t]=G.nm;(G.items||[]).forEach(i=>{if(i[0][0]!=='@')TN[i[0]]=i[2]})});
 let openG=null;
 function buildTools(){const T=$('tools');T.innerHTML='';
@@ -1233,7 +1245,7 @@ function buildSub(){const B=$('sub');if(S.mode==='view'||!openG){B.style.display
   const G=GROUPS.find(x=>x.id===openG);B.style.display='flex';B.innerHTML='';
   G.items.forEach(([t,ic,nm])=>{const b=document.createElement('button');b.className=(t===tool?'on':'');b.innerHTML=`<i>${IC(t,ic)}</i>${nm}`;
     b.onclick=()=>{openG=null;if(t==='@ds')openDS();else if(t==='@ts')openTS();else if(t==='@cs')openCS();else setTool(t);buildTools();buildSub()};B.appendChild(b)})}
-function setTool(t){if(S.mode==='view'&&!VIEW_OK[t])t='pan';if(t==='pan'&&S.mode!=='view')t='sel';const keep=(t==='mov'||t==='cpy'||t==='rot'||t==='scl');if(t==='tbl'&&tool!=='id'&&tool!=='tbl'){}tool=t;pts=[];tent=null;tentT=null;sel=null;if(!keep)selSet=[];dimArc=null;box=null;hover=null;openG=null;dragT=null;edReset();S.pmin=PMIN.has(t);document.body.classList.toggle('slim',PMIN.has(t));document.body.classList.toggle('cmd',t!=='pan'&&t!=='sel');buildTools();buildSub();renderPanel();req()}
+function setTool(t){if(S.mode==='view'&&!VIEW_OK[t])t='pan';if(t==='pan'&&S.mode!=='view')t='sel';const keep=XFT.has(t);if(t==='tbl'&&tool!=='id'&&tool!=='tbl'){}tool=t;pts=[];tent=null;tentT=null;sel=null;if(!keep)selSet=[];dimArc=null;box=null;hover=null;openG=null;dragT=null;edReset();S.pmin=PMIN.has(t);document.body.classList.toggle('slim',PMIN.has(t));document.body.classList.toggle('cmd',t!=='pan'&&t!=='sel');buildTools();buildSub();renderPanel();req()}
 function syncChips(){document.querySelectorAll('#chips button').forEach(b=>{const k=b.dataset.c;if(k==='dcol'){const s=b.querySelector('i');if(s)s.style.background='#'+(S.dcol||0xffa500).toString(16).padStart(6,'0');return}b.classList.toggle('on',!!S[k])});
   const c=$('chips');if(c)c.classList.toggle('tx',tool==='trm'||tool==='ext')}
 document.querySelectorAll('#chips button').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.c;if(k==='dcol'){openDcol();return}S[k]=!S[k];if(k==='em'){ED.edges=[];ED.ph='pick';ED.lt=tool;renderPanel()}if(prec)prec.snap=snapAt(prec.x,prec.y);syncChips();saveCfg();req()}));
@@ -1584,7 +1596,7 @@ function extendPrim(p,wx,wy){
   const I=p.info;if(p.closed||I.type==='CIRCLE'||I.type==='ARC'||I.xl)return flash('اکستند فقط برای خط و پلی‌لاین باز است');
   const V=pathOf(p),Z=pathZ(p),m=V.length-1,u0=nearU(V,wx,wy),atEnd=u0>m/2;
   const E=atEnd?V[m]:V[0],Q=atEnd?V[m-1]:V[1];let dx=E[0]-Q[0],dy=E[1]-Q[1];const L=Math.hypot(dx,dy);if(L<1e-12)return flash('قابل اکستند نیست');dx/=L;dy/=L;
-  const B=boundSegs(p,[-1e300,-1e300,1e300,1e300]);let best=1e300;
+  const B=boundSegs(p,[-1e300,-1e300,1e300,1e300]);{const ei=atEnd?m-1:0;for(let k=0;k<m;k++)if(k!==ei)B.push([V[k][0],V[k][1],V[k+1][0],V[k+1][1]])}let best=1e300;
   for(const s of B){const r=segX(E[0],E[1],E[0]+dx,E[1]+dy,s[0],s[1],s[2],s[3]);if(!r)continue;const [t,u]=r;
     if(u<-1e-9||u>1+1e-9||t<1e-7)continue;if(t<best)best=t}
   if(best>1e299)return flash('مرزی برای اکستند پیدا نشد');
@@ -1605,7 +1617,16 @@ function breakPrim(p,a,b){
 /* ---- منفجر ---- */
 function explodePrim(p){
   if(p.pts.length<6||p.info.type==='CIRCLE'||p.info.type==='ARC'||p.info.xl)return flash('این شیء چند پاره‌خطی نیست');
-  const V=pathOf(p),Z=pathZ(p),adds=[];for(let i=0;i<V.length-1;i++)adds.push(mkLine(p,[V[i][0],V[i][1],Z[i]],[V[i+1][0],V[i+1][1],Z[i+1]]));
+  const V=pathOf(p),Z=pathZ(p),adds=[];
+  if(p.info.arcs&&p.info.arcs.length){const P=p.pts,np=P.length/2,arcs=p.info.arcs,inA=new Array(np).fill(-1);
+    arcs.forEach(([k0,k1],ai)=>{const e=k1===0?np:k1;for(let i=k0;i<e;i++)inA[i]=ai});
+    const m=p.closed?np:np-1;let i=0;
+    while(i<m){
+      if(inA[i]>=0){const [k0,k1]=arcs[inA[i]],e=k1===0?np:k1,a={x:P[2*k0],y:P[2*k0+1]},md=Math.floor((k0+e)/2),b={x:P[2*md],y:P[2*md+1]},kk=k1%np,c={x:P[2*kk],y:P[2*kk+1]},A=arc3(a,b,c),z=Z[k0]||0;
+        if(A)adds.push(mkArc(p,A.cx,A.cy,A.r,Math.atan2(a.y-A.cy,a.x-A.cx),A.sw,z));else adds.push(mkLine(p,[a.x,a.y,z],[c.x,c.y,Z[kk]||0]));
+        i=Math.max(e,i+1)}
+      else{const j=(i+1)%np;adds.push(mkLine(p,[P[2*i],P[2*i+1],Z[i]||0],[P[2*j],P[2*j+1],Z[j]||0]));i++}}}
+  else for(let i=0;i<V.length-1;i++)adds.push(mkLine(p,[V[i][0],V[i][1],Z[i]],[V[i+1][0],V[i+1][1],Z[i+1]]));
   applyEdit([p],adds,'به '+adds.length+' خط تبدیل شد')}
 
 /* ---- فیلت و چمفر ---- */
@@ -1722,6 +1743,7 @@ function cxAuto(){
   if(tool==='circ'&&pts.length>=2){const c=pts[0],r=Math.hypot(pts[1].x-c.x,pts[1].y-c.y);pts=[];if(!(r>0))return flash('شعاع صفر است');
     const pr=mkCircle({col:S.dcol||0xffa500,lc:1,L:DB.mk},c.x,c.y,r,c.z||0);pushHist('add',[pr]);flash('دایره رسم شد')}
   else if(tool==='xl'&&pts.length>=2){const a=pts[0],b=pts[1];pts=[];const pr=mkXline(a.x,a.y,b.x-a.x,b.y-a.y,a.z||0);if(!pr)return flash('دو نقطه یکی است');pushHist('add',[pr]);flash('خط بی‌نهایت رسم شد')}
+  else if(NEWT[tool]&&NEWT[tool].auto){NEWT[tool].auto()}
   else if(tool==='tbl'){tblAuto()}
   else if((tool==='rot'||tool==='scl')){xfAuto()}
   else if((tool==='mov'||tool==='cpy')&&pts.length>=2){const a=pts[0],b=pts[1];pts=[];mvCopy(b.x-a.x,b.y-a.y,tool==='cpy')}}
@@ -1764,7 +1786,9 @@ function edAct(a){
   else if(a==='edgo'){ED.ph='act'}
   else if(a==='edclr'){ED.edges=[]}
   else if(a==='edback'){ED.ph='pick'}
-  else if(a==='tosel'){setTool('sel')}
+  else if(a==='tosel'){const kp=selSet.slice(),t=tool;XPC=XFT.has(t)?t:null;setTool('sel');selSet=kp;renderPanel();req()}
+  else if(a==='xcgo'){const t=XPC;XPC=null;if(t)setTool(t)}
+  else if(a==='xcx'){XPC=null;setTool('pan')}
   else if(a==='mvgo'){setTool('mov')}
   else if(a==='cpgo'){setTool('cpy')}
   else if(a==='b1'){if(ed.o&&ed.p1)breakPrim(ed.o,ed.p1,null)}
@@ -1875,8 +1899,8 @@ function drawTexts(s,x0,y0,x1,y1,w2s){
     for(const t of small){const [sx,sy]=w2s(t.x,t.y),r=rectOf(t,fp,sx,sy);if(hit(r))continue;put(r);paintText(t,fp/t.h,sx,sy,dispCol(t.col),true)}}}
 
 /* ---- حالت خواندنی / ویرایش ---- */
-const VIEW_OK={pan:1,id:1,dist:1,area:1,angle:1,prop:1,exp:1};
-const PMIN=new Set(['line','pl','arc','circ','xl','era','trm','ext','brk','fil','chm','off','xpl','mov','cpy','rot','scl','tbl','coord','text','dal','dli','darc','dord']);
+const VIEW_OK={pan:1,id:1,dist:1,area:1,angle:1,prop:1,exp:1,elv:1,prf:1,loc:1};
+const PMIN=new Set(['line','pl','arc','circ','xl','era','trm','ext','brk','fil','chm','off','xpl','mov','cpy','rot','scl','tbl','mir','arr','str','mat','pjn','pcl','pva','pvr','pvm','elv','prf','loc','drad','ddia','dang','pimp','coord','text','dal','dli','darc','dord']);
 function applyMode(){const v=S.mode==='view';
   document.body.classList.toggle('viewmode',v);
   const b=$('bMode');if(b){b.innerHTML=_ic(v?ICONS.eye:ICONS.pen);b.title=v?'حالت خواندنی (برای ویرایش بزنید)':'حالت ویرایش (برای خواندن بزنید)'}
@@ -2246,7 +2270,7 @@ $('bRedo').onclick=redo;
 const _uu=updUndo;updUndo=function(){_uu.apply(this,arguments);const b=$('bRedo');if(b)b.disabled=!redoS.length};
 const _ahi=applyHeaderIcons;applyHeaderIcons=function(){_ahi();const b=$('bRedo');if(b)b.innerHTML=_ic(ICONS.redo);const l=$('bLayers');if(l){l.innerHTML=_ic(ICONS.c_ask);l.title='لایه‌ها'}};
 const _pe=panelExtras;panelExtras=function(){_pe();const P=$('panel');if(!P||P.style.display==='none')return;
-  if(tool==='sel'||tool==='pan')return;
+  if((tool==='sel'&&!XPC)||tool==='pan')return;
   let d=P.querySelector('.pbtns');const gr=P.querySelector('.grab');if(!gr)return;
   if(!d){d=document.createElement('div');d.className='pbtns';gr.appendChild(d);d.addEventListener('pointerdown',e=>e.stopPropagation())}
   const x=document.createElement('button');x.className='pbt';x.title='پایان دستور';x.innerHTML=_ic(ICONS.close);
@@ -2351,9 +2375,11 @@ function shxLayout(F,str){
     if(!F.glyphs.has(code)){st.x+=.5;continue}
     st.down=false;st.cur=null;st.sc=1/F.above;st.stack=[];shxRun(F,code,st,strokes,0)}
   r={s:strokes,w:st.x};if(F.lay.size>3000)F.lay.clear();F.lay.set(str,r);return r}
+function shxVis(s){const t=[];let i=0;while(i<s.length){if(/[0-9.]/.test(s[i])){let j=i;while(j<s.length&&/[0-9.]/.test(s[j]))j++;t.push(s.slice(i,j));i=j}else{t.push(s[i]);i++}}return t.reverse().join('')}
 function paintShx(t,s,sx,sy,col){
   const F=shxFont(t.shx);if(!F)return false;
-  const px=t.h*s,lines=String(t.s).split('\n'),n=lines.length,lh=px*1.5;
+  if(/[\u0600-\u06FF\uFB50-\uFEFF]/.test(t.s))return false;
+  const px=t.h*s,lines=String(t.s).split('\n').map(shxVis),n=lines.length,lh=px*1.5;
   g.save();g.translate(sx,sy);g.rotate(-t.rot);if(t.xs&&t.xs!==1)g.scale(t.xs,1);
   g.strokeStyle=col;g.lineWidth=Math.max(1,px*.07);g.lineCap='round';g.lineJoin='round';
   const top=t.av==='top'?px:t.av==='middle'?px/2:0;
@@ -2365,10 +2391,10 @@ function paintShx(t,s,sx,sy,col){
 
 /* ===== چرخش و مقیاس ===== */
 const XF={ang:90,k:2,ref:false,cp:false};
-const ANK=['pt','tp','cp','pts','arc','p'];
+const ANK=['pt','tp','cp','pts','arc','p','c'];
 const annSnap=a=>{const o={h0:a.h0};for(const k of ANK)if(a[k]!==undefined)o[k]=JSON.parse(JSON.stringify(a[k]));return o};
 function annXf(a,tp,k){const m=q=>{if(q&&typeof q.x==='number'&&typeof q.y==='number'){const t=tp(q.x,q.y);q.x=t[0];q.y=t[1]}};
-  for(const key of ANK){const v=a[key];if(Array.isArray(v))v.forEach(m);else m(v)}if(a.h0)a.h0*=k}
+  for(const key of ANK){const v=a[key];if(Array.isArray(v))v.forEach(m);else m(v)}if(a.h0)a.h0*=k;if(a.r)a.r*=k}
 function xfApply(bx,by,th,k,copy){
   if(!(k>0))return flash('ضریب باید بزرگ‌تر از صفر باشد');
   const S0=[...new Set(selSet)],prims=S0.filter(o=>!o.ann&&o.s===undefined),texts=S0.filter(o=>!o.ann&&o.s!==undefined),anns=[...new Set(S0.filter(o=>o.ann).map(o=>o.ann))];
@@ -2424,14 +2450,14 @@ function xfPanel(){
   const st=pts.length;
   let hint;
   if(!st)hint='نقطه‌ی پایه (مرکز '+(R?'چرخش':'مقیاس')+') را مشخص کنید';
-  else if(!XF.ref)hint=R?'نقطه‌ی دوم را مشخص کنید (زاویه‌ی خط پایه تا آن نقطه = زاویه‌ی چرخش) یا زاویه را بنویسید':'ضریب را بنویسید و «اعمال» را بزنید';
+  else if(!XF.ref)hint=R?'دستگیره‌ی آبی را بکشید تا هر زاویه‌ای بچرخد، یا نقطه‌ی دوم را بزنید، یا زاویه را بنویسید؛ سپس ✓':'دستگیره‌ی آبی را بکشید تا کوچک و بزرگ شود، یا ضریب را بنویسید؛ سپس ✓';
   else if(st===1)hint=R?'نقطه‌ی مرجع را مشخص کنید (جهت فعلی)':'نقطه‌ی مرجع را مشخص کنید (طول فعلی)';
-  else if(st===2)hint=R?'جهت جدید را مشخص کنید، یا زاویه‌ی جدید را بنویسید و «اعمال» را بزنید':'طول جدید را مشخص کنید، یا طول جدید را بنویسید و «اعمال» را بزنید';
+  else if(st===2)hint=R?'دستگیره را بکشید یا جهت جدید را بزنید، یا زاویه‌ی جدید را بنویسید؛ سپس ✓':'دستگیره را بکشید یا طول جدید را بزنید، یا بنویسید؛ سپس ✓';
   h+=`<div class="hint">${hint}</div>`;
   h+=`<div class="sn">${n} شیء انتخاب شده</div>`;
   if(R)h+=`<div class="fl keep"><label for="xfA">${XF.ref?'زاویه‌ی جدید':'زاویه‌ی چرخش'} (درجه، پادساعت‌گرد)</label><input type="number" id="xfA" inputmode="decimal" step="any" value="${XF.ang}"></div>`;
   else h+=`<div class="fl keep"><label for="xfK">${XF.ref?'طول جدید':'ضریب مقیاس'}</label><input type="number" id="xfK" inputmode="decimal" step="any" min="0" value="${XF.k}"></div>`;
-  h+=btns([['ed:xfgo','✓ اعمال',!st,1],['ed:xfref',(XF.ref?'☑':'☐')+' با مرجع',0],['ed:xfcp',(XF.cp?'☑':'☐')+' کپی',0],['undo','↶ حذف آخرین',!st]]);
+  h+=btns([['ed:xfgo','✓ اعمال',!st,1],['ed:tosel','انتخاب شیء بیشتر'],['ed:xfref',(XF.ref?'☑':'☐')+' با مرجع',0],['ed:xfcp',(XF.cp?'☑':'☐')+' کپی',0],['undo','↶ حذف آخرین',!st]]);
   return h}
 
 /* ===== ویرایش ویژگی‌ها ===== */
@@ -2439,7 +2465,7 @@ const hx6=v=>'#'+(v>>>0&0xffffff).toString(16).padStart(6,'0');
 function peNum(id,lb,v){return `<div class="fl keep pe"><label for="${id}">${lb}</label><input type="number" id="${id}" inputmode="decimal" step="any" value="${+(+v).toFixed(6)}" data-o="${+(+v).toFixed(6)}"></div>`}
 function propEdit(){
   const o=sel;if(!o||o.ann||o.del)return '';
-  let h='<div class="sn" style="margin-top:8px">ویرایش ویژگی‌ها</div><div class="pegrid">';
+  let h=prop3d(o)+'<div class="sn" style="margin-top:8px">ویرایش ویژگی‌ها</div><div class="pegrid">';
   const I=o.info;
   if(o.s!==undefined){
     h+=`<div class="fl keep pe w2"><label for="pe_s">متن</label><textarea id="pe_s" rows="2">${esc(o.s)}</textarea></div>`+peNum('pe_x','X',o.x)+peNum('pe_y','Y',o.y)+peNum('pe_h','ارتفاع',o.h)+peNum('pe_r','زاویه (درجه)',(o.rot||0)*180/Math.PI)}
@@ -2459,7 +2485,7 @@ function propEdit(){
   const lay={};DB.layers.forEach((L,i)=>lay[i]=L.name);const li=DB.layers.indexOf(o.L);
   h+=`<div class="fl keep pe"><label for="pe_ly">لایه</label><select id="pe_ly" data-o="${li}">${opts(lay,li)}</select></div>`;
   h+=`<div class="fl keep pe"><label for="pe_col">رنگ</label><input type="color" id="pe_col" value="${hx6(o.col||0)}" data-o="${hx6(o.col||0)}"></div></div>`;
-  h+=btns([['ed:peapply','✓ اعمال تغییرات',0,1]]);return h}
+  return h}
 function propApply(){
   const o=sel;if(!o||o.del)return;const g=id=>{const e=$(id);return e?e.value:null},n=id=>{const v=parseFloat(g(id));return isNaN(v)?null:v},ch=id=>{const e=$(id);return e&&e.value!==e.dataset.o};
   const li=+g('pe_ly'),lay=DB.layers[li]||o.L,colTxt=g('pe_col'),colCh=ch('pe_col'),col=colCh?parseInt(colTxt.slice(1),16):o.col;
@@ -2513,6 +2539,519 @@ document.getElementById('panel').addEventListener('input',e=>{if(e.target.id==='
 function devInfo(){const p=document.createElement('div');p.style.cssText='position:fixed;left:0;bottom:0;height:env(safe-area-inset-bottom);visibility:hidden';document.body.appendChild(p);const sb=p.offsetHeight;p.remove();
   const vv=window.visualViewport?Math.round(visualViewport.height):'-';
   return `innerHeight=${innerHeight} · screen=${screen.height} · visualViewport=${vv} · safeBottom=${sb} · standalone=${navigator.standalone===true||matchMedia('(display-mode:standalone)').matches}`}
+
+/* ===== نسخه‌ی ۱٫۹: اصلاحات ===== */
+function fitApp(){const a=$('app');if(!a)return;const st=navigator.standalone===true||matchMedia('(display-mode:standalone)').matches;
+  const d=screen.height-innerHeight;a.style.height=(st&&innerHeight>innerWidth&&d>0&&d<=60)?screen.height+'px':''}
+fitApp();addEventListener('resize',fitApp);addEventListener('orientationchange',()=>setTimeout(fitApp,300));
+{const u=$('bUndo'),r=$('bRedo');if(u&&r&&u.parentNode)u.parentNode.insertBefore(r,u)}
+const _osh=openSheet;openSheet=function(h){$('sheetBox').classList.remove('setbox');_osh(h)};
+const _ost=openSettings;openSettings=function(t){_ost(t);$('sheetBox').classList.add('setbox')};
+$('bSet').onclick=()=>openSettings('disp');
+/* کرکره‌ی کلیدها */
+(function(){const c=$('chips');if(!c)return;const b=document.createElement('button');b.className='tog';b.title='کلیدهای کمکی';b.innerHTML=_ic('<path d="M9 6l6 6-6 6"/>');c.insertBefore(b,c.firstChild);
+  let shut=false;try{shut=localStorage.getItem('mv_chs')==='1'}catch(_){}
+  const ap=()=>{c.classList.toggle('shut',shut);const dot=['snap','ortho','lw','rep','ask'].filter(k=>S[k]).length;b.dataset.n=dot||''};
+  b.onclick=e=>{e.stopPropagation();shut=!shut;try{localStorage.setItem('mv_chs',shut?'1':'0')}catch(_){}ap()};ap();
+  const _sc=syncChips;syncChips=function(){_sc();ap()}})();
+placeChips=function(){const c=$('chips'),w=c&&c.parentNode;if(c&&c.classList.contains('inpanel')){c.classList.remove('inpanel');const W=document.getElementById('wrap')||document.querySelector('#app main,#stage')||document.body;(window.WRAPEL||W).appendChild(c)}};
+/* ویرایش لحظه‌ای ویژگی‌ها */
+$('panel').addEventListener('change',e=>{if(e.target.id&&e.target.id.startsWith('pe_'))propApply()});
+function prop3d(o){
+  if(!o||o.s!==undefined||o.ann)return '';
+  let V,Z;try{V=pathOf(o);Z=pathZ(o)}catch(_){return ''}
+  if(!V||V.length<2)return '';let mn=1e300,mx=-1e300;for(const z of Z){if(z<mn)mn=z;if(z>mx)mx=z}
+  if(!(mx-mn>1e-9))return '';
+  let L2=0,L3=0;for(let i=1;i<V.length;i++){const d=Math.hypot(V[i][0]-V[i-1][0],V[i][1]-V[i-1][1]);L2+=d;L3+=Math.hypot(d,Z[i]-Z[i-1])}
+  const dz=Z[Z.length-1]-Z[0];
+  return row('اختلاف ارتفاع دو سر (Δh)',f(dz))+row('طول افقی',f(L2))+row('طول مایل (سه‌بعدی)',f(L3))+(L2>0?row('شیب میانگین ٪',(dz/L2*100).toFixed(2)):'')+row('کمترین / بیشترین Z',f(mn)+' / '+f(mx))}
+/* متن آزاد: دو ضربه کادر، سپس صفحه‌ی تایپ */
+const TXB={p:null};
+function textTap(){
+  const p=tent;tent=null;if(!p)return;
+  if(!TXB.p){TXB.p=p;flash('گوشه‌ی دوم کادر را بزنید (برای متن یک‌خطی همان نقطه را دوباره بزنید)');renderPanel();req();return}
+  const a=TXB.p,b=p;TXB.p=null;
+  const [ax,ay]=w2s(a.x,a.y),[bx,by]=w2s(b.x,b.y),box=Math.hypot(ax-bx,ay-by)>24;
+  openTextBox(a,b,box)}
+function openTextBox(a,b,box){
+  const th=(S.th>0)?S.th:autoH();
+  openSheet(`<h3>متن</h3><div class="fl keep"><textarea id="txIn" rows="4" dir="auto" placeholder="متن را اینجا بنویسید (فارسی یا English)" style="width:100%;font-size:16px"></textarea></div>
+  <div class="fl keep"><label for="txH">ارتفاع</label><input type="number" id="txH" inputmode="decimal" step="any" value="${th}"></div>
+  <div class="fl keep"><label>استایل</label><select id="txTs">${TS.map((x,i)=>`<option value="${i}" ${i===tsi?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div>
+  <div class="btns"><button class="pri" id="txOk">درج</button><button id="txNo">✕</button></div>`);
+  const ta=$('txIn');setTimeout(()=>{try{ta.focus()}catch(_){}},50);
+  $('txNo').onclick=()=>{$('sheet').style.display='none';renderPanel();req()};
+  $('txOk').onclick=()=>{
+    let s=ta.value.replace(/\r/g,'');if(!s.trim())return flash('متن خالی است');
+    const h=parseFloat($('txH').value)>0?parseFloat($('txH').value):th;tsi=+$('txTs').value;saveCfg();
+    const rtl=/[؀-ۿ]/.test(s);let p={x:a.x,y:a.y,z:a.z||0},ah='left';
+    if(box){const x0=Math.min(a.x,b.x),x1=Math.max(a.x,b.x),y1=Math.max(a.y,b.y),W=x1-x0;
+      const cx=document.createElement('canvas').getContext('2d');cx.font='100px '+fontCss(tsById(tsCur().id).font||S.font);
+      const wid=t=>cx.measureText(t).width/100*h;const out=[];
+      for(const para of s.split('\n')){let cur='';for(const w of para.split(/\s+/)){const tr=cur?cur+' '+w:w;if(cur&&wid(tr)>W-h*.6){out.push(cur);cur=w}else cur=tr}out.push(cur)}
+      s=out.join('\n');p=rtl?{x:x1,y:y1,z:a.z||0}:{x:x0,y:y1,z:a.z||0};ah=rtl?'right':'left'}
+    const an=newAnn('text',{p,s,ts:tsCur().id,h0:h});if(box){an.box=1;an.ah=ah}
+    matAnn(an);pushHist('add',[an]);$('sheet').style.display='none';flash('درج شد');renderPanel();req()}}
+{const _stt=setTool;setTool=function(t){TXB.p=null;_stt(t)}}
+/* نماد به‌جای نوشته در پنل‌ها */
+Object.assign(ICONS,{
+ i_log:'<path d="M6 3h12v18l-6-4-6 4z"/><path d="M12 7v6M9 10h6"/>',
+ i_pin:'<path d="M12 21s-6-5.5-6-10a6 6 0 0 1 12 0c0 4.5-6 10-6 10z"/><circle cx="12" cy="11" r="2"/>',
+ i_tbl:'<rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 10h18M3 15h18M9 4v16M15 4v16"/>',
+ i_clr:'<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>',
+ i_ok:'<path d="M5 12l5 5 9-10"/>',
+ i_cls:'<path d="M5 18V7l7-3 7 4v10z"/>',
+ i_ctr:'<circle cx="12" cy="12" r="3"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/>',
+ i_del:'<path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/>',
+ i_sty:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
+ i_rst:'<path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/>',
+ i_selbox:'<path d="M4 4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
+ i_all:'<rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="3 3"/><path d="M8 12l3 3 5-6"/>',
+ i_hor:'<path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/>',
+ i_ver:'<path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/>',
+ i_mv:'<path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>',
+ i_font:'<path d="M5 19l5-14 5 14M7 14h6M17 8h4M19 6v4"/>'});
+Object.assign(BI,{logadd:'i_log',tocoord:'i_pin','ed:tblgo':'i_tbl',clear:'i_clr',finish:'i_ok',finishc:'i_cls',ctr:'i_ctr',delsel:'i_del',delset:'i_del',ins:'i_ok',ttxt:'i_ok',
+ cstyle:'i_sty',tstyle:'i_font',dstyle:'i_sty',cnreset:'i_rst','ed:tosel':'i_selbox',selall:'i_all','ed:xlh':'i_hor','ed:xlv':'i_ver','ed:mvgo':'i_mv','ed:xfgo':'i_ok','ed:circr':'i_ok'});
+
+/* ===== انتخاب داخل دستور ===== */
+{const _s2=setTool;setTool=function(t){
+  if(XFT.has(t)&&!selSet.length&&S.mode!=='view'){_s2('sel');XPC=t;renderPanel();req();return}
+  if(t!=='sel')XPC=null;_s2(t)}}
+{const _sp=selPanel;selPanel=function(){
+  if(!XPC)return _sp();
+  const nm=TN[XPC]||'';
+  return `<div class="hint keep">دستور «${nm}»: شیءها را انتخاب کنید (ضربه یا نگه‌داشتن و کشیدن)، سپس ✓ را بزنید</div><div class="sn">${new Set(selSet).size} شیء انتخاب شده</div>`+btns([['ed:xcgo','✓ ادامه',!selSet.length,1],['ed:xcx','✕ پایان']])+_sp()}}
+Object.assign(BI,{'ed:xcgo':'i_ok','ed:xcx':'i_clr'});
+/* ===== اهرم زنده‌ی چرخش و مقیاس ===== */
+function xfState(){
+  const b=pts[0];if(!b||!selSet.length||(tool!=='rot'&&tool!=='scl'))return null;const R=tool==='rot';let th=0,k=1,ref=null;
+  if(XF.ref){if(pts.length<2)return {b,R,show:false};ref=R?Math.atan2(pts[1].y-b.y,pts[1].x-b.x):Math.hypot(pts[1].x-b.x,pts[1].y-b.y)}
+  if(R)th=XF.ang*Math.PI/180-(ref||0);else k=XF.ref?(ref>0?XF.k/ref:1):XF.k;
+  return {b,R,th,k,ref,show:true}}
+function xfHandle(st){
+  const bs=w2s(st.b.x,st.b.y);let a,D;
+  if(st.R){a=XF.ang*Math.PI/180;D=110}
+  else{a=XF.ref?Math.atan2(pts[1].y-st.b.y,pts[1].x-st.b.x):Math.PI/4;D=Math.max(14,XF.ref?XF.k*view.s:XF.k*100)}
+  return {bs,hp:[bs[0]+D*Math.cos(a),bs[1]-D*Math.sin(a)]}}
+function xfOverlay(){
+  const st=xfState();if(!st||!st.show)return;const {bs,hp}=xfHandle(st),c=Math.cos(st.th),s=Math.sin(st.th),k=st.k||1;
+  g.save();g.lineWidth=1.5;g.setLineDash([5,3]);g.strokeStyle='#3ea6ff';
+  let tot=0;for(const o of selSet)if(!o.del&&o.pts)tot+=o.pts.length;
+  if(tot<30000){g.beginPath();
+    for(const o of selSet){if(o.del)continue;
+      if(o.s!==undefined){const dx=o.x-st.b.x,dy=o.y-st.b.y,q=w2s(st.b.x+k*(dx*c-dy*s),st.b.y+k*(dx*s+dy*c));g.rect(q[0]-4,q[1]-4,8,8);continue}
+      if(!o.pts||o.info&&o.info.xl)continue;const P=o.pts;
+      for(let i=0;i<P.length;i+=2){const dx=P[i]-st.b.x,dy=P[i+1]-st.b.y,q=w2s(st.b.x+k*(dx*c-dy*s),st.b.y+k*(dx*s+dy*c));i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])}
+      if(o.closed)g.closePath()}
+    g.stroke()}
+  g.setLineDash([]);g.strokeStyle='#3ea6ff';g.lineWidth=2;
+  if(st.R){const r=110;g.beginPath();g.arc(bs[0],bs[1],r,0,Math.PI*2);g.setLineDash([2,5]);g.stroke();g.setLineDash([]);
+    if(XF.ref&&st.ref!=null){g.strokeStyle='#8e8e93';g.beginPath();g.moveTo(bs[0],bs[1]);g.lineTo(bs[0]+r*Math.cos(st.ref),bs[1]-r*Math.sin(st.ref));g.stroke();g.strokeStyle='#3ea6ff'}}
+  g.beginPath();g.moveTo(bs[0],bs[1]);g.lineTo(hp[0],hp[1]);g.stroke();
+  g.fillStyle='#3ea6ff';g.beginPath();g.arc(hp[0],hp[1],13,0,Math.PI*2);g.fill();g.fillStyle='#04121f';g.beginPath();g.arc(hp[0],hp[1],4,0,Math.PI*2);g.fill();
+  g.fillStyle='#ffd23f';g.beginPath();g.arc(bs[0],bs[1],4,0,Math.PI*2);g.fill();
+  g.font='bold 13px sans-serif';g.fillStyle='#fff';g.textAlign='left';
+  g.fillText(st.R?(XF.ang.toFixed(1)+'°'):('×'+(+k.toFixed(4))),hp[0]+16,hp[1]-8);
+  g.restore()}
+{const _oe=overlayExtra;overlayExtra=function(a,b,c){_oe(a,b,c);xfOverlay()}}
+{const _tg=textGrab;textGrab=function(p){
+  const st=xfState();if(st&&st.show){const {hp}=xfHandle(st);if(Math.hypot(hp[0]-p.x,hp[1]-p.y)<38)return {k:'xfh'}}
+  return _tg(p)}}
+{const _md=moveDrag;moveDrag=function(p){
+  if(dragT&&dragT.k==='xfh'){const st=xfState();if(!st)return;const bs=w2s(st.b.x,st.b.y),dx=p.x-bs[0],dy=-(p.y-bs[1]);
+    if(st.R){let a=Math.atan2(dy,dx)*180/Math.PI;a=S.ortho?Math.round(a/15)*15:Math.round(a*10)/10;XF.ang=a;const i=$('xfA');if(i)i.value=a}
+    else{const D=Math.max(6,Math.hypot(dx,dy));XF.k=XF.ref?+(D/view.s).toPrecision(6):+(D/100).toFixed(4);const i=$('xfK');if(i)i.value=XF.k}
+    req();return}
+  _md(p)}}
+{const _ed=endDrag;endDrag=function(ok){if(dragT&&dragT.k==='xfh'){dragT=null;renderPanel();req();return}_ed(ok)}}
+
+/* ================= نسخه‌ی ۱٫۹ ================= */
+['mir','arr','str','elv','prf','loc','pimp','pva','pvr','pvm','pcl','pjn','mat','drad','ddia','dang'].forEach(k=>MEAS[k]=1);
+const NACT={};
+{const _ea=edAct;edAct=function(a){if(NACT[a]){NACT[a]();return}_ea(a)}}
+const SELT=()=>[...new Set(selSet)];
+/* ---- ساخت هندسه‌ی تبدیل‌یافته‌ی شیءها (قرینه، آرایه) ---- */
+function geoBuild(tp,o){
+  const S0=SELT(),prims=S0.filter(q=>!q.ann&&q.s===undefined),texts=S0.filter(q=>!q.ann&&q.s!==undefined),anns=[...new Set(S0.filter(q=>q.ann).map(q=>q.ann))];
+  const k=o.k||1,th=o.th||0,adds=[],dels=[],ax=[];
+  for(const q of prims){const I=q.info,P=q.pts;let np;
+    if((I.type==='CIRCLE'||I.type==='ARC')&&I.c){const c=tp(I.c[0],I.c[1]);
+      if(I.type==='CIRCLE')np=mkCircle(q,c[0],c[1],I.r*k,I.c[2]||0);
+      else{const a0=Math.atan2(P[1]-I.c[1],P[0]-I.c[0]);
+        np=o.mir!=null?mkArc(q,c[0],c[1],I.r*k,2*o.mir-a0,-I.sw,I.c[2]||0):mkArc(q,c[0],c[1],I.r*k,a0+th,I.sw,I.c[2]||0)}}
+    else if(I.xl){const c=tp(I.xl.x,I.xl.y),e=tp(I.xl.x+I.xl.dx,I.xl.y+I.xl.dy);np=mkXline(c[0],c[1],e[0]-c[0],e[1]-c[1],(I.z&&I.z[0])||0)}
+    else{const flat=[];for(let i=0;i<P.length;i+=2){const c=tp(P[i],P[i+1]);flat.push(c[0],c[1])}
+      let sn;if(q._sn)sn=q._sn.map(z=>{const c=tp(z[0],z[1]);return [c[0],c[1],z[2],z[3]]});else{sn=[];const st=Math.max(2,Math.ceil(P.length/2/400))*2;for(let i=0;i<P.length;i+=st)sn.push([flat[i],flat[i+1],0,'e'])}
+      const J=Object.assign({},I);delete J.mine;
+      if(I.c){const c=tp(I.c[0],I.c[1]);J.c=[c[0],c[1],I.c[2]]}
+      if(I.ex){J.ex=Object.assign({},I.ex);if(I.ex.c){const c=tp(I.ex.c[0],I.ex.c[1]);J.ex.c=[c[0],c[1],I.ex.c[2]]}}
+      np=mkLike(q,flat,q.closed,I.type,J,sn)}
+    if(np)adds.push(np);if(!o.copy)dels.push(q)}
+  for(const q of texts){const c=tp(q.x,q.y),t=addUserText(c[0],c[1],q.z,q.h*k,q.s,{rot:(q.rot||0)+(o.mir!=null?0:th),col:q.col,ah:q.ah,av:q.av,f:q.f,xs:q.xs});t.b=q.b;if(q.shx)t.shx=q.shx;adds.push(t);if(!o.copy)dels.push(q)}
+  if(!o.copy)for(const a of anns){const from=annSnap(a);annXf(a,tp,k);ax.push({a,from,to:annSnap(a)});regen(a)}
+  return {adds,dels,ax,skipA:o.copy&&anns.length>0}}
+function geoCommit(r,msg,keepSel){
+  if(!r.adds.length&&!r.ax.length)return flash('چیزی تغییر نکرد');
+  r.dels.forEach(q=>setDel(q,true));pushHist('edit',[],{dels:r.dels,adds:r.adds,anns:r.ax});
+  selSet=keepSel?selSet:r.adds.concat(r.ax.flatMap(x=>x.a.objs));pts=[];tent=null;flash(msg+(r.skipA?' (برچسب و دایمنشن کپی نمی‌شوند)':''));renderPanel();req()}
+const noSel=()=>{if(!selSet.length){flash('ابتدا شیءها را انتخاب کنید');return true}return false};
+
+/* ---- قرینه ---- */
+const MIR={del:false};
+NEWT.mir={pts:1,
+  panel(){if(!selSet.length)return '<div class="hint">ابتدا شیءها را انتخاب کنید</div>'+btns([['ed:tosel','⛶ انتخاب',0,1]]);
+    return `<div class="hint keep">${pts.length?'نقطه‌ی دوم محور قرینه را مشخص کنید':'نقطه‌ی اول محور قرینه را مشخص کنید'}</div>`+btns([['ed:mirdel',(MIR.del?'☑':'☐')+' حذف اصل',0],['ed:tosel','انتخاب بیشتر'],['undo','↶ حذف آخرین',!pts.length]])},
+  auto(){if(noSel()){pts=[];return}if(pts.length<2)return;const a=pts[0],b=pts[1],phi=Math.atan2(b.y-a.y,b.x-a.x);
+    if(Math.hypot(b.x-a.x,b.y-a.y)<1e-12){pts=[];return flash('دو نقطه یکی است')}
+    const c2=Math.cos(2*phi),s2=Math.sin(2*phi),tp=(x,y)=>{const dx=x-a.x,dy=y-a.y;return [a.x+c2*dx+s2*dy,a.y+s2*dx-c2*dy]};
+    geoCommit(geoBuild(tp,{mir:phi,copy:!MIR.del}),'قرینه شد')}};
+NACT.mirdel=()=>{MIR.del=!MIR.del};
+
+/* ---- آرایه ---- */
+const ARR={mode:'rect',rows:2,cols:3,dr:10,dc:10,n:6,ang:360};
+NEWT.arr={pts:1,
+  panel(){if(!selSet.length)return '<div class="hint">ابتدا شیءها را انتخاب کنید</div>'+btns([['ed:tosel','⛶ انتخاب',0,1]]);
+    const num=(id,l,v)=>`<div class="fl keep pe"><label for="${id}">${l}</label><input type="number" id="${id}" inputmode="decimal" step="any" value="${v}"></div>`;
+    let h=`<div class="fl keep"><label>نوع</label><select id="arM">${opts({rect:'مستطیلی',polar:'قطبی'},ARR.mode)}</select></div><div class="pegrid">`;
+    if(ARR.mode==='rect')h+=num('arRows','ردیف',ARR.rows)+num('arCols','ستون',ARR.cols)+num('arDr','فاصله‌ی ردیف‌ها',ARR.dr)+num('arDc','فاصله‌ی ستون‌ها',ARR.dc);
+    else h+=num('arN','تعداد',ARR.n)+num('arAng','زاویه‌ی کل (درجه)',ARR.ang);
+    h+='</div>';if(ARR.mode==='polar')h+=`<div class="hint keep">${pts.length?'مرکز مشخص شد':'مرکز آرایه را روی نقشه مشخص کنید'}</div>`;
+    return h+btns([['ed:argo','✓ اعمال',ARR.mode==='polar'&&!pts.length,1],['ed:tosel','انتخاب بیشتر']])},
+  auto(){}};
+NACT.argo=()=>{
+  if(noSel())return;const A=ARR;let adds=[],ax=[];
+  const tpL=(dx,dy)=>(x,y)=>[x+dx,y+dy];
+  if(A.mode==='rect'){if(!(A.rows>=1&&A.cols>=1)||A.rows*A.cols>2500)return flash('تعداد ردیف و ستون نامعتبر یا زیاد است');
+    for(let r=0;r<A.rows;r++)for(let c=0;c<A.cols;c++){if(!r&&!c)continue;const g2=geoBuild(tpL(c*A.dc,r*A.dr),{copy:true});adds.push(...g2.adds)}}
+  else{const c0=pts[0];if(!c0)return flash('مرکز را مشخص کنید');if(!(A.n>=2&&A.n<=1000))return flash('تعداد نامعتبر است');
+    const full=Math.abs(A.ang-360)<1e-9,step=(A.ang*Math.PI/180)/(full?A.n:A.n-1);
+    for(let i=1;i<A.n;i++){const th=step*i,c=Math.cos(th),s=Math.sin(th);
+      const g2=geoBuild((x,y)=>{const dx=x-c0.x,dy=y-c0.y;return [c0.x+dx*c-dy*s,c0.y+dx*s+dy*c]},{th,copy:true});adds.push(...g2.adds)}}
+  geoCommit({adds,dels:[],ax},'آرایه ساخته شد ('+adds.length+' شیء)',true);selSet=selSet.concat(adds)};
+$('panel').addEventListener('change',e=>{const id=e.target.id,v=parseFloat(e.target.value);
+  if(id==='arM'){ARR.mode=e.target.value;renderPanel()}
+  else if(id==='arRows')ARR.rows=Math.max(1,v|0||1);else if(id==='arCols')ARR.cols=Math.max(1,v|0||1);else if(id==='arDr')ARR.dr=isNaN(v)?0:v;else if(id==='arDc')ARR.dc=isNaN(v)?0:v;else if(id==='arN')ARR.n=v|0;else if(id==='arAng')ARR.ang=isNaN(v)?360:v});
+
+/* ---- کشش ---- */
+const STR={st:0};
+NEWT.str={pts:1,
+  panel(){const h=['گوشه‌ی اول پنجره‌ی کشش را مشخص کنید (اشیا را به‌صورت متقاطع بگیرید)','گوشه‌ی دوم پنجره را مشخص کنید','نقطه‌ی مبدأ جابه‌جایی را مشخص کنید','نقطه‌ی مقصد را مشخص کنید'][Math.min(pts.length,3)];
+    return `<div class="hint keep">${h}</div>`+btns([['undo','↶ حذف آخرین',!pts.length]])},
+  auto(){if(pts.length<4)return;const [a,b,c,d]=pts,x0=Math.min(a.x,b.x),x1=Math.max(a.x,b.x),y0=Math.min(a.y,b.y),y1=Math.max(a.y,b.y),dx=d.x-c.x,dy=d.y-c.y;pts=[];
+    const inw=(x,y)=>x>=x0&&x<=x1&&y>=y0&&y<=y1,dels=[],adds=[];
+    for(const q of DB.prims){if(q.del||!q.L.on||q.ann)continue;const bb=q.bb;if(bb[2]<x0||bb[0]>x1||bb[3]<y0||bb[1]>y1)continue;
+      const P=q.pts,I=q.info;if(I.xl)continue;
+      if(I.type==='CIRCLE'||I.type==='ARC'){if(I.c&&inw(I.c[0],I.c[1])){dels.push(q);const c=[I.c[0]+dx,I.c[1]+dy,I.c[2]||0];
+        adds.push(I.type==='CIRCLE'?mkCircle(q,c[0],c[1],I.r,c[2]):mkArc(q,c[0],c[1],I.r,Math.atan2(P[1]-I.c[1],P[0]-I.c[0]),I.sw,c[2]))}continue}
+      let ins=0;const n=P.length/2;for(let i=0;i<n;i++)if(inw(P[2*i],P[2*i+1]))ins++;if(!ins)continue;
+      const V=pathOf(q),Z=pathZ(q),NV=V.map((v,i)=>inw(v[0],v[1])?[v[0]+dx,v[1]+dy,Z[i]||0]:[v[0],v[1],Z[i]||0]);
+      dels.push(q);adds.push(mkPoly(q,NV,!!q.closed&&NV.length>3&&Math.hypot(NV[0][0]-NV[NV.length-1][0],NV[0][1]-NV[NV.length-1][1])<1e-12?true:!!q.closed&&V.length>3))}
+    for(const t of DB.texts){if(t.del||!t.L.on||t.ann)continue;if(inw(t.x,t.y)){const n=addUserText(t.x+dx,t.y+dy,t.z,t.h,t.s,{rot:t.rot,col:t.col,ah:t.ah,av:t.av,f:t.f,xs:t.xs});n.b=t.b;if(t.shx)n.shx=t.shx;adds.push(n);dels.push(t)}}
+    if(!dels.length)return flash('چیزی در پنجره نبود');applyEdit(dels,adds,'کشیده شد')}};
+
+/* ---- تطبیق ویژگی ---- */
+const MAT={src:null};
+NEWT.mat={tap(x,y){const o=pickEntity(x,y);if(!o){flash('شیئی پیدا نشد');return}
+    if(o.ann){flash('برچسب و دایمنشن پشتیبانی نمی‌شود');return}
+    if(!MAT.src){MAT.src=o;sel=o;flash('منبع انتخاب شد؛ حالا روی شیءهای مقصد ضربه بزنید');renderPanel();req();return}
+    if(o===MAT.src)return;const S1=MAT.src,like={col:S1.col,lc:S1.lc|0,L:S1.L};let np;
+    if(o.s!==undefined){np=addUserText(o.x,o.y,o.z,o.h,o.s,{rot:o.rot,col:S1.col,ah:o.ah,av:o.av,f:o.f,xs:o.xs});np.b=o.b;if(o.shx)np.shx=o.shx;np.L=S1.L}
+    else{const J=Object.assign({},o.info);delete J.mine;np=mkLike(like,o.pts.slice(),o.closed,o.info.type,J,o._sn?o._sn.map(z=>z.slice()):[])}
+    applyEdit([o],[np],'ویژگی‌ها منتقل شد');sel=MAT.src;req()},
+  panel(){return `<div class="hint keep">${MAT.src?'روی شیءهای مقصد ضربه بزنید (رنگ، ضخامت و لایه‌ی منبع منتقل می‌شود)':'ابتدا شیء منبع را بزنید'}</div>`+btns([['ed:matr','منبع دیگر',!MAT.src]])}};
+NACT.matr=()=>{MAT.src=null;sel=null};
+{const _s3=setTool;setTool=function(t){MAT.src=null;PV.v=null;_s3(t)}}
+
+/* ---- ویرایش پلی‌لاین ---- */
+function plyOK(o){return o&&o.s===undefined&&!o.ann&&o.info&&!o.info.xl&&o.info.type!=='CIRCLE'&&o.info.type!=='ARC'&&o.info.type!=='POINT'&&o.pts.length>=4}
+function plyData(o){const V=pathOf(o),Z=pathZ(o);let closed=!!o.closed&&V.length>3;const W=V.map((v,i)=>[v[0],v[1],Z[i]||0]);
+  if(closed&&Math.hypot(W[0][0]-W[W.length-1][0],W[0][1]-W[W.length-1][1])<1e-12)W.pop();return {W,closed}}
+const warnArc=o=>{if(o.info&&o.info.arcs&&o.info.arcs.length)flash('توجه: کمان‌های این پلی‌لاین به پاره‌خط تبدیل می‌شود')};
+NEWT.pcl={tap(x,y){const o=pickEntity(x,y);if(!plyOK(o)){flash('یک پلی‌لاین یا خط را بزنید');return}
+    const {W,closed}=plyData(o);if(closed)return flash('این پلی‌لاین از قبل بسته است');if(W.length<3)return flash('برای بستن حداقل سه رأس لازم است');warnArc(o);
+    applyEdit([o],[mkPoly(o,W,true)],'بسته شد')},
+  panel(){return '<div class="hint keep">روی پلی‌لاین باز ضربه بزنید تا بسته شود</div>'}};
+NEWT.pva={tap(x,y){const o=pickEntity(x,y);if(!plyOK(o)){flash('یک پلی‌لاین یا خط را بزنید');return}
+    const {W,closed}=plyData(o),[wx,wy]=s2w(x,y),sn=snapAt(x,y),qx=S.snap?sn.x:wx,qy=S.snap?sn.y:wy,n=W.length,ns=closed?n:n-1;
+    let bi=0,bd=1e300,bt=0;for(let i=0;i<ns;i++){const A=W[i],B=W[(i+1)%n],dx=B[0]-A[0],dy=B[1]-A[1],l=dx*dx+dy*dy,t=l?Math.max(0,Math.min(1,((qx-A[0])*dx+(qy-A[1])*dy)/l)):0,px=A[0]+t*dx,py=A[1]+t*dy,d=Math.hypot(qx-px,qy-py);if(d<bd){bd=d;bi=i;bt=t}}
+    const A=W[bi],B=W[(bi+1)%n],nv=[A[0]+bt*(B[0]-A[0]),A[1]+bt*(B[1]-A[1]),A[2]+bt*(B[2]-A[2])];
+    if(bt<1e-9||bt>1-1e-9)return flash('نقطه روی رأس موجود است');warnArc(o);
+    W.splice(bi+1,0,nv);applyEdit([o],[mkPoly(o,W,closed)],'رأس اضافه شد')},
+  panel(){return '<div class="hint keep">روی پاره‌خطی که می‌خواهید رأس تازه داشته باشد ضربه بزنید (با اسنپ دقیق می‌شود)</div>'}};
+function nearVertex(o,x,y,tolPx){const {W,closed}=plyData(o);let bi=-1,bd=tolPx;for(let i=0;i<W.length;i++){const [a,b]=w2s(W[i][0],W[i][1]),d=Math.hypot(a-x,b-y);if(d<bd){bd=d;bi=i}}return {W,closed,i:bi}}
+NEWT.pvr={tap(x,y){const o=pickEntity(x,y);if(!plyOK(o)){flash('یک پلی‌لاین یا خط را بزنید');return}
+    const r=nearVertex(o,x,y,34);if(r.i<0)return flash('نزدیک یکی از رأس‌ها ضربه بزنید');
+    if(r.W.length<=(r.closed?3:2))return flash('رأس بیشتری نمی‌توان حذف کرد');warnArc(o);
+    r.W.splice(r.i,1);applyEdit([o],[mkPoly(o,r.W,r.closed)],'رأس حذف شد')},
+  panel(){return '<div class="hint keep">نزدیک رأسی که باید حذف شود ضربه بزنید</div>'}};
+const PV={v:null};
+NEWT.pvm={tap(x,y){
+    if(PV.v){const sn=snapAt(x,y),{o,i}=PV.v;PV.v=null;const {W,closed}=plyData(o);W[i]=[sn.x,sn.y,sn.z!=null&&isFinite(sn.z)?sn.z:W[i][2]];warnArc(o);applyEdit([o],[mkPoly(o,W,closed)],'رأس جابه‌جا شد');return}
+    const o=pickEntity(x,y);if(!plyOK(o)){flash('یک پلی‌لاین یا خط را بزنید');return}
+    const r=nearVertex(o,x,y,34);if(r.i<0)return flash('نزدیک یکی از رأس‌ها ضربه بزنید');
+    PV.v={o,i:r.i};sel=o;flash('رأس انتخاب شد؛ مقصد را بزنید');renderPanel();req()},
+  panel(){return `<div class="hint keep">${PV.v?'مقصد رأس را روی نقشه بزنید':'نزدیک رأسی که باید جابه‌جا شود ضربه بزنید'}</div>`}};
+{const _oe2=overlayExtra;overlayExtra=function(a,b,c){_oe2(a,b,c);if(PV.v&&tool==='pvm'){const {W}=plyData(PV.v.o),v=W[PV.v.i];if(v){const [p,q]=w2s(v[0],v[1]);g.save();g.strokeStyle='#ffd23f';g.lineWidth=3;g.beginPath();g.arc(p,q,12,0,7);g.stroke();g.restore()}}}}
+/* الحاق */
+NEWT.pjn={panel(){if(!selSet.length)return '<div class="hint">ابتدا خط‌ها و پلی‌لاین‌ها را انتخاب کنید</div>'+btns([['ed:tosel','⛶ انتخاب',0,1]]);
+    return `<div class="hint keep">${SELT().filter(plyOK).length} شیء برای الحاق</div><div class="fl keep"><label for="pjT">فاصله‌ی مجاز بین دو سر</label><input type="number" id="pjT" inputmode="decimal" step="any" value="${PJ.tol}"></div>`+btns([['ed:pjgo','✓ الحاق',0,1],['ed:tosel','انتخاب بیشتر']])}};
+const PJ={tol:0.01};
+$('panel').addEventListener('change',e=>{if(e.target.id==='pjT'){const v=parseFloat(e.target.value);PJ.tol=v>=0?v:0}});
+NACT.pjgo=()=>{
+  const src=SELT().filter(plyOK);if(src.length<2)return flash('حداقل دو شیء قابل الحاق انتخاب کنید');
+  let ch=src.map(o=>({p:[o],pts:plyData(o).W,closed:plyData(o).closed})).filter(c=>!c.closed);
+  const rest=src.filter(o=>plyData(o).closed);const T=PJ.tol,eq=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])<=T;
+  let merged=true;
+  while(merged){merged=false;
+    outer:for(let i=0;i<ch.length;i++)for(let j=0;j<ch.length;j++){if(i===j)continue;const A=ch[i],B=ch[j],As=A.pts[0],Ae=A.pts[A.pts.length-1],Bs=B.pts[0],Be=B.pts[B.pts.length-1];let np=null;
+      if(eq(Ae,Bs))np=A.pts.concat(B.pts.slice(1));else if(eq(Ae,Be))np=A.pts.concat(B.pts.slice(0,-1).reverse());
+      else if(eq(As,Be))np=B.pts.concat(A.pts.slice(1));else if(eq(As,Bs))np=B.pts.slice().reverse().concat(A.pts.slice(1));
+      if(np){const m={p:A.p.concat(B.p),pts:np,closed:false};ch=ch.filter((_,k)=>k!==i&&k!==j);ch.push(m);merged=true;break outer}}}
+  const dels=[],adds=[];let joined=0;
+  for(const c of ch){if(c.p.length<2)continue;joined++;let pts3=c.pts,closed=false;
+    if(pts3.length>2&&eq(pts3[0],pts3[pts3.length-1])){pts3=pts3.slice(0,-1);closed=true}
+    dels.push(...c.p);adds.push(mkPoly(c.p[0],pts3,closed))}
+  if(!joined)return flash('هیچ دو شیئی به هم نمی‌رسد (فاصله‌ی مجاز را بیشتر کنید)');applyEdit(dels,adds,joined+' پلی‌لاین ساخته شد')};
+
+/* ---- انتخاب سریع و مجموع طول ---- */
+{const _sp2=selPanel;selPanel=function(){let h=_sp2();
+  if(selSet.length){let L=0;for(const o of new Set(selSet)){if(!o||o.del||o.s!==undefined||!o.pts)continue;const P=o.pts;for(let i=0;i+3<P.length;i+=2)L+=Math.hypot(P[i+2]-P[i],P[i+3]-P[i+1]);if(o.closed&&P.length>=4)L+=Math.hypot(P[0]-P[P.length-2],P[1]-P[P.length-1])}
+    h+=row('مجموع طول انتخاب‌ها',f(L))}
+  return h+btns([['ed:qsel','⚡ انتخاب سریع']])}}
+Object.assign(ICONS,{i_qs:'<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>'});BI['ed:qsel']='i_qs';
+NACT.qsel=()=>{
+  if(!DB)return;const ly={all:'همه‌ی لایه‌ها'};DB.layers.forEach((L,i)=>ly[i]=L.name);
+  const ty={all:'همه‌ی انواع',TEXT:'متن'};const ts=new Set();DB.prims.forEach(p=>{if(!p.del&&p.info&&p.info.type)ts.add(p.info.type)});ts.forEach(t=>ty[t]=t);
+  openSheet(`<h3>انتخاب سریع</h3><div class="fl"><label>لایه</label><select id="qsL">${opts(ly,'all')}</select></div><div class="fl"><label>نوع شیء</label><select id="qsT">${opts(ty,'all')}</select></div>
+   <div class="fl"><label class="lr" style="border:0"><input type="checkbox" id="qsV" checked> فقط لایه‌های روشن</label></div><div class="btns"><button class="pri" id="qsGo">انتخاب</button></div>`);
+  $('qsGo').onclick=()=>{const L=$('qsL').value,T=$('qsT').value,vis=$('qsV').checked,out=[];
+    for(const p of DB.prims){if(p.del||p.ann)continue;if(vis&&!p.L.on)continue;if(L!=='all'&&p.L!==DB.layers[+L])continue;if(T!=='all'&&(!p.info||p.info.type!==T))continue;if(T==='TEXT')continue;out.push(p)}
+    if(T==='all'||T==='TEXT')for(const t of DB.texts){if(t.del||t.ann)continue;if(vis&&!t.L.on)continue;if(L!=='all'&&t.L!==DB.layers[+L])continue;out.push(t)}
+    selSet=out;$('sheet').style.display='none';flash(out.length+' شیء انتخاب شد');renderPanel();req()}};
+Object.assign(ICONS,{
+ mir:'<path d="M12 3v18" stroke-dasharray="2 3"/><path d="M9 7L3 17h6zM15 7l6 10h-6z"/>',
+ arr:'<rect x="3" y="3" width="6" height="6"/><rect x="15" y="3" width="6" height="6"/><rect x="3" y="15" width="6" height="6"/><rect x="15" y="15" width="6" height="6"/>',
+ str:'<path d="M4 8h10v8H4zM14 12h7M18 9l3 3-3 3"/>',
+ mat:'<path d="M5 19l4-1 9-9-3-3-9 9zM14 6l3 3"/><path d="M17 15l3 3"/>',
+ g_ple:'<path d="M3 17l5-8 5 5 8-9"/><circle cx="3" cy="17" r="1.5"/><circle cx="8" cy="9" r="1.5"/><circle cx="13" cy="14" r="1.5"/><circle cx="21" cy="5" r="1.5"/>',
+ pjn:'<path d="M3 17l6-6M15 13l6-6"/><path d="M9 11l6 2"/><circle cx="9" cy="11" r="1.5"/><circle cx="15" cy="13" r="1.5"/>',
+ pcl:'<path d="M5 18V7l7-3 7 4v10"/><path d="M5 18h14" stroke-dasharray="2 3"/>',
+ pva:'<path d="M3 17l8-9 10 6"/><circle cx="11" cy="8" r="2.2"/><path d="M18 3v4M16 5h4"/>',
+ pvr:'<path d="M3 17l8-9 10 6"/><circle cx="11" cy="8" r="2.2"/><path d="M16 5h4"/>',
+ pvm:'<path d="M3 17l8-9 10 6"/><circle cx="11" cy="8" r="2.2"/><path d="M15 19l5-5M17 14h3v3"/>',
+ elv:'<path d="M3 19l6-10 4 6 3-4 5 8z"/><path d="M16 4v4M14 6h4"/>',
+ prf:'<path d="M3 20V4M3 20h18"/><path d="M5 15l4-5 4 3 4-6 3 2"/>',
+ loc:'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',
+ pimp:'<path d="M12 3v11M8 10l4 4 4-4M5 17v3h14v-3"/><circle cx="12" cy="6" r="1.3"/>',
+ drad:'<circle cx="12" cy="12" r="8"/><path d="M12 12l6-6"/><path d="M12 12h.01"/>',
+ ddia:'<circle cx="12" cy="12" r="8"/><path d="M5 19L19 5"/>',
+ dang:'<path d="M4 19h16M4 19L16 6"/><path d="M11 19a7 7 0 0 0-2-5"/>'});
+
+/* ===== ارتفاع نقطه و پروفیل ===== */
+const ZI={key:'',db:null,n:0};
+function zKey(){return DB.prims.length+':'+DB.layers.map(l=>l.on?1:0).join('')}
+function zBuild(){
+  const key=zKey();if(ZI.db===DB&&ZI.key===key)return ZI.n>0;
+  const A=[];let x0=1e300,y0=1e300,x1=-1e300,y1=-1e300;
+  for(const p of DB.prims){if(p.del||!p.L.on||p.ann)continue;const Z=pathZ(p);let nz=false;for(const z of Z)if(Math.abs(z)>1e-9){nz=true;break}if(!nz)continue;
+    const P=p.pts,n=P.length/2;
+    if(n===1){A.push(P[0],P[1],Z[0],P[0],P[1],Z[0])}
+    else{const m=p.closed?n:n-1;for(let i=0;i<m;i++){const j=(i+1)%n;A.push(P[2*i],P[2*i+1],Z[i],P[2*j],P[2*j+1],Z[j]===undefined?Z[0]:Z[j])}}}
+  const ns=A.length/6;ZI.db=DB;ZI.key=key;ZI.n=ns;if(!ns)return false;
+  const S6=new Float64Array(A);ZI.s=S6;
+  for(let i=0;i<ns;i++){const a=S6[i*6],b=S6[i*6+1],c=S6[i*6+3],d=S6[i*6+4];x0=Math.min(x0,a,c);x1=Math.max(x1,a,c);y0=Math.min(y0,b,d);y1=Math.max(y1,b,d)}
+  const ext=Math.max(x1-x0,y1-y0,1e-9),cell=Math.max(ext/Math.max(10,Math.sqrt(ns)*0.8),ext/2000);
+  ZI.x0=x0;ZI.y0=y0;ZI.cell=cell;ZI.nx=Math.floor((x1-x0)/cell)+1;ZI.ny=Math.floor((y1-y0)/cell)+1;
+  const G=new Map(),key2=(ix,iy)=>ix*100003+iy;
+  for(let i=0;i<ns;i++){const a=S6[i*6],b=S6[i*6+1],c=S6[i*6+3],d=S6[i*6+4],len=Math.hypot(c-a,d-b),st=Math.min(4000,Math.max(1,Math.ceil(len/(cell*.5))));let last=-1;
+    for(let k=0;k<=st;k++){const x=a+(c-a)*k/st,y=b+(d-b)*k/st,kk=key2(Math.floor((x-x0)/cell),Math.floor((y-y0)/cell));if(kk===last)continue;last=kk;let L=G.get(kk);if(!L)G.set(kk,L=[]);if(L[L.length-1]!==i)L.push(i)}}
+  ZI.G=G;ZI.key2=key2;return true}
+function zAt(x,y){
+  if(!DB||!zBuild())return null;const S6=ZI.s,cell=ZI.cell,ix=Math.floor((x-ZI.x0)/cell),iy=Math.floor((y-ZI.y0)/cell);
+  const best=new Array(8).fill(null),seen=new Set(),maxR=Math.max(ZI.nx,ZI.ny)+Math.max(2,Math.ceil(Math.hypot(x-ZI.x0,y-ZI.y0)/cell))+1;
+  const visit=(cx,cy)=>{const L=ZI.G.get(ZI.key2(cx,cy));if(!L)return;
+    for(const i of L){if(seen.has(i))continue;seen.add(i);const a=S6[i*6],b=S6[i*6+1],za=S6[i*6+2],c=S6[i*6+3],d=S6[i*6+4],zb=S6[i*6+5],dx=c-a,dy=d-b,l=dx*dx+dy*dy;
+      let t=l?((x-a)*dx+(y-b)*dy)/l:0;t=Math.max(0,Math.min(1,t));const px=a+t*dx,py=b+t*dy,dd=Math.hypot(px-x,py-y);
+      const sec=Math.min(7,Math.floor((Math.atan2(py-y,px-x)+Math.PI)/(Math.PI/4)));if(dd<1e-12){best[sec]={d:0,z:za+t*(zb-za)};continue}
+      if(!best[sec]||dd<best[sec].d)best[sec]={d:dd,z:za+t*(zb-za)}}};
+  let hits=0,r=0;
+  for(;r<=maxR;r++){
+    if(r===0)visit(ix,iy);else{for(let k=-r;k<=r;k++){visit(ix+k,iy-r);visit(ix+k,iy+r)}for(let k=-r+1;k<=r-1;k++){visit(ix-r,iy+k);visit(ix+r,iy+k)}}
+    hits=best.filter(Boolean).length;
+    if(hits>=5&&r>=1){const far=Math.max(...best.filter(Boolean).map(q=>q.d));if(far<=r*cell)break}
+    if(hits>=2&&r>=24)break}
+  const H=best.filter(Boolean);if(!H.length)return null;
+  H.sort((p,q)=>p.d-q.d);if(H[0].d<=cell*1e-4)return {z:H[0].z,n:H.length,d:H[0].d,exact:true};
+  let sw=0,sz=0;for(const q of H){const w=1/(q.d*q.d);sw+=w;sz+=w*q.z}
+  return {z:sz/sw,n:H.length,d:H[0].d,exact:false}}
+const ELV={last:null};
+NEWT.elv={pts:1,
+  panel(){let h='';const L=ELV.last;
+    if(!L)h+='<div class="hint keep">روی نقشه ضربه بزنید تا ارتفاع همان نقطه از خط‌ها، منحنی‌ها و نقطه‌های دارای ارتفاع حساب شود</div>';
+    else if(L.z==null)h+='<div class="hint keep">در این محل داده‌ی ارتفاعی پیدا نشد. لایه‌های دارای ارتفاع روشن باشند.</div>';
+    else h+=row('Z',f(L.z),'big')+`<div class="sn">${L.exact?'روی داده‌ی ارتفاعی':L.n<3?'تخمینی (دور از داده‌ها)':'میان‌یابی از '+L.n+' جهت'}</div>`;
+    return h+btns([['ed:elins','📌 درج روی نقشه',!(L&&L.z!=null)],['ed:elcp','کپی',!(L&&L.z!=null)]])},
+  auto(){const p=pts.pop();if(!p)return;const r=zAt(p.x,p.y);ELV.last=r?Object.assign({x:p.x,y:p.y},r):{x:p.x,y:p.y,z:null};renderPanel();req()}};
+NACT.elins=()=>{const L=ELV.last;if(!L||L.z==null)return;addTextAt({x:L.x,y:L.y,z:L.z},'Z='+f(L.z))};
+NACT.elcp=()=>{const L=ELV.last;if(!L||L.z==null)return;try{navigator.clipboard.writeText(f(L.x)+'\t'+f(L.y)+'\t'+f(L.z));flash('کپی شد')}catch(_){}};
+Object.assign(ICONS,{i_pinx:'<path d="M12 21s-6-5.5-6-10a6 6 0 0 1 12 0c0 4.5-6 10-6 10z"/><path d="M10 10h4M12 8v4"/>'});BI['ed:elins']='i_pinx';
+{const _oe3=overlayExtra;overlayExtra=function(a,b,c){_oe3(a,b,c);if(tool==='elv'&&ELV.last){const [p,q]=w2s(ELV.last.x,ELV.last.y);g.save();g.strokeStyle='#33c27f';g.lineWidth=2;g.beginPath();g.arc(p,q,9,0,7);g.moveTo(p-14,q);g.lineTo(p+14,q);g.moveTo(p,q-14);g.lineTo(p,q+14);g.stroke();
+  if(ELV.last.z!=null){g.font='bold 13px sans-serif';g.fillStyle='#fff';g.fillText('Z='+f(ELV.last.z),p+14,q-10)}g.restore()}}}
+/* پروفیل */
+const PRF={step:0,vx:5,place:false,data:null};
+function prfSamples(){
+  const P=pts;if(P.length<2)return [];const out=[];let s=0,tot=0;for(let i=1;i<P.length;i++)tot+=Math.hypot(P[i].x-P[i-1].x,P[i].y-P[i-1].y);
+  const step=PRF.step>0?PRF.step:tot/120;
+  const push=(x,y,s0)=>{const r=zAt(x,y);out.push({s:s0,x,y,z:r?r.z:null})};
+  let acc=0;for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],L=Math.hypot(b.x-a.x,b.y-a.y);if(!L)continue;
+    for(let d=0;d<L-1e-9;d+=step)push(a.x+(b.x-a.x)*d/L,a.y+(b.y-a.y)*d/L,acc+d);acc+=L}
+  const e=P[P.length-1];push(e.x,e.y,acc);return out}
+NEWT.prf={pts:1,
+  panel(){let L=0;for(let i=1;i<pts.length;i++)L+=Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y);
+    if(PRF.place)return '<div class="hint keep">نقطه‌ی درج پروفیل را روی نقشه بزنید</div>'+btns([['ed:prx','✕',0]]);
+    return `<div class="hint keep">${pts.length<2?'نقاط مسیر پروفیل را به‌ترتیب بزنید (حداقل دو نقطه)':'نقطه‌ی بعدی را بزنید یا ✓'}</div>${pts.length>=2?row('طول مسیر',f(L)):''}<div class="fl keep"><label for="prS">فاصله‌ی نمونه‌برداری (خالی = خودکار)</label><input type="number" id="prS" inputmode="decimal" step="any" min="0" value="${PRF.step||''}"></div>`+btns([['ed:prgo','✓ پروفیل',pts.length<2,1],['undo','↶ حذف آخرین',!pts.length]])},
+  auto(){if(PRF.place&&pts.length){const p=pts.pop();prfInsert(p);return}}};
+NACT.prx=()=>{PRF.place=false;pts=[]};
+$('panel').addEventListener('change',e=>{if(e.target.id==='prS'){const v=parseFloat(e.target.value);PRF.step=v>0?v:0}});
+NACT.prgo=()=>{
+  if(!zBuild())return flash('در نقشه داده‌ی ارتفاعی (Z) پیدا نشد؛ لایه‌های دارای ارتفاع را روشن کنید');
+  const S1=prfSamples().filter(q=>q.z!=null);if(S1.length<2)return flash('در مسیر داده‌ی ارتفاعی کافی نیست');
+  PRF.data=S1;let mn=1e300,mx=-1e300;S1.forEach(q=>{mn=Math.min(mn,q.z);mx=Math.max(mx,q.z)});const L=S1[S1.length-1].s;
+  openSheet(`<h3>پروفیل طولی</h3><canvas id="prC" width="620" height="300" style="width:100%;background:#0b0d10;border-radius:var(--r)"></canvas>
+   <div class="sn">طول ${f(L)} · کمترین Z ${f(mn)} · بیشترین Z ${f(mx)} · ${S1.length} نمونه</div>
+   <div class="fl"><label for="prV">اغراق قائم (برای درج)</label><input type="number" id="prV" value="${PRF.vx}" step="any" inputmode="decimal"></div>
+   <div class="btns"><button class="pri" id="prIn">درج روی نقشه</button><button id="prCp">کپی جدول</button></div>`);
+  const c=$('prC'),x=c.getContext('2d'),W0=c.width,H0=c.height,m=34,pad=(mx-mn)*.08||1;
+  const X=s=>m+(W0-m-10)*s/L,Y=z=>H0-m-(H0-m-14)*(z-(mn-pad))/((mx+pad)-(mn-pad));
+  x.strokeStyle='#313a47';x.fillStyle='#93a0b3';x.font='12px sans-serif';
+  for(let i=0;i<=4;i++){const z=mn-pad+(mx-mn+2*pad)*i/4,yy=Y(z);x.beginPath();x.moveTo(m,yy);x.lineTo(W0-10,yy);x.stroke();x.fillText(f(z),2,yy-2)}
+  x.strokeStyle='#3ea6ff';x.lineWidth=2;x.beginPath();S1.forEach((q,i)=>{i?x.lineTo(X(q.s),Y(q.z)):x.moveTo(X(q.s),Y(q.z))});x.stroke();
+  x.fillStyle='#93a0b3';x.fillText('0',m,H0-12);x.fillText(f(L),W0-60,H0-12);
+  $('prIn').onclick=()=>{PRF.vx=parseFloat($('prV').value)>0?parseFloat($('prV').value):1;$('sheet').style.display='none';PRF.place=true;pts=[];renderPanel();flash('نقطه‌ی درج را بزنید')};
+  $('prCp').onclick=()=>{try{navigator.clipboard.writeText('ایستگاه\tX\tY\tZ\n'+S1.map(q=>[f(q.s),f(q.x),f(q.y),f(q.z)].join('\t')).join('\n'));flash('کپی شد')}catch(_){flash('کپی نشد')}}};
+function prfInsert(o){
+  const D=PRF.data;if(!D){PRF.place=false;return}let mn=1e300,mx=-1e300;D.forEach(q=>{mn=Math.min(mn,q.z);mx=Math.max(mx,q.z)});
+  const base=Math.floor(mn),vx=PRF.vx,L=D[D.length-1].s,h=autoH(),items=[];
+  const like={col:S.dcol||0xffa500,lc:1,L:DB.mk},Pt=D.map(q=>[o.x+q.s,o.y+(q.z-base)*vx,0]);
+  items.push(mkPoly(like,Pt,false));items.push(mkLine({col:0x8e8e93,lc:0,L:DB.mk},[o.x,o.y,0],[o.x+L,o.y,0]));
+  items.push(mkLine({col:0x8e8e93,lc:0,L:DB.mk},[o.x,o.y,0],[o.x,o.y+(mx-base)*vx+h*2,0]));
+  const T=(x,y,s)=>{const t=addUserText(x,y,0,h,s,{rot:0,col:0xffffff,ah:'left',av:'alphabetic'});items.push(t)};
+  T(o.x+h*.3,o.y-h*1.5,'0');T(o.x+L-h*4,o.y-h*1.5,f(L));T(o.x+h*.3,o.y+h*.5,'Z='+f(base));
+  T(o.x+h*.3,o.y+(mx-base)*vx+h*.5,'Zmax='+f(mx));T(o.x+h*.3,o.y+(mn-base)*vx-h*1.5,'Zmin='+f(mn));
+  pushHist('add',items);PRF.place=false;pts=[];flash('پروفیل درج شد (اغراق قائم ×'+vx+')');renderPanel();req()}
+
+/* ===== وارد کردن نقطه از فایل متنی ===== */
+const IMP={fmt:'PNEZD',cs:null,h:0};
+{const _s4=setTool;setTool=function(t){if(t==='pimp'&&DB&&S.mode!=='view'){_s4('pan');openImport();return}if(t==='pimp'){flash('در حالت خواندنی نمی‌توان نقطه وارد کرد');return}_s4(t)}}
+function ensureImpStyle(){let c=CSL.find(x=>x.id==='cimp');if(!c){const b=CSL.find(x=>x.id==='c1')||CSL[0];c=Object.assign({},b,{id:'cimp',name:'نقطه‌ی واردشده (شماره، ارتفاع، توضیح)',tpl:'{n}\\n{z}\\n{d}',pre:'',pt:true,leader:'none'});CSL.push(c);saveCfg()}return c}
+function parsePoints(txt,fmt){
+  const out=[],lines=txt.replace(/\r/g,'').split('\n');let bad=0;
+  for(const raw of lines){const ln=raw.trim();if(!ln||/^[#;\/]/.test(ln))continue;
+    let parts=ln.includes(',')?ln.split(','):ln.includes(';')?ln.split(';'):ln.includes('\t')?ln.split('\t'):ln.split(/\s+/);parts=parts.map(s=>s.trim());
+    const idx={};[...fmt].forEach((c,i)=>idx[c]=i);
+    const num=c=>{if(idx[c]===undefined)return NaN;const v=parts[idx[c]];return v===undefined||v===''?NaN:Number(v.replace(',','.'))};
+    const E=num('E'),N=num('N'),Z=idx.Z===undefined?0:num('Z');
+    if(!isFinite(E)||!isFinite(N)||(idx.Z!==undefined&&!isFinite(Z))){bad++;continue}
+    const nm=idx.P!==undefined?(parts[idx.P]||''):String(out.length+1);
+    let d='';if(idx.D!==undefined)d=parts.slice(idx.D).join(' ').trim().replace(/^"(.*)"$/,'$1');
+    out.push({n:nm,x:E,y:N,z:Z,d})}
+  return {out,bad}}
+function openImport(){
+  const st=ensureImpStyle();IMP.cs=IMP.cs||st.id;
+  const cso={};CSL.forEach(c=>cso[c.id]=c.name);
+  const fm={PNEZD:'شماره، شمال (Y)، شرق (X)، ارتفاع، توضیح',PENZD:'شماره، شرق (X)، شمال (Y)، ارتفاع، توضیح',PNEZ:'شماره، شمال، شرق، ارتفاع',PENZ:'شماره، شرق، شمال، ارتفاع',NEZD:'شمال، شرق، ارتفاع، توضیح',ENZD:'شرق، شمال، ارتفاع، توضیح',NEZ:'شمال، شرق، ارتفاع',ENZ:'شرق، شمال، ارتفاع',EN:'شرق، شمال (بدون ارتفاع)'};
+  openSheet(`<h3>وارد کردن نقطه از فایل متنی</h3><div class="sn">فایل txt یا csv با جداکننده‌ی کاما، فاصله یا تب؛ هر سطر یک نقطه</div>
+   <div class="fl"><label>ترتیب ستون‌ها</label><select id="imF">${opts(fm,IMP.fmt)}</select></div>
+   <div class="fl"><label>سبک برچسب</label><select id="imS">${opts(cso,IMP.cs)}</select></div>
+   <div class="sn">برای نمایش توضیح نقطه، در قالب سبک مختصات «{d}» بنویسید. سبک «نقطه‌ی واردشده» آماده است.</div>
+   <div class="fl"><input type="file" id="imFile" accept=".txt,.csv,.xyz,.pts,.dat,text/*"></div><div class="sn" id="imInfo"></div>
+   <div class="btns"><button class="pri" id="imGo" disabled>وارد کردن</button></div>`);
+  let data=null;
+  $('imFile').onchange=async e=>{const f0=e.target.files[0];if(!f0)return;const t=await f0.text();IMP.fmt=$('imF').value;const r=parsePoints(t,IMP.fmt);data=r.out;
+    $('imInfo').textContent=data.length+' نقطه خوانده شد'+(r.bad?' · '+r.bad+' سطر نادیده گرفته شد':'')+(data.length?` · نمونه: ${data[0].n} ${data[0].x} ${data[0].y} ${data[0].z}`:'');$('imGo').disabled=!data.length};
+  $('imF').onchange=()=>{IMP.fmt=$('imF').value;const f0=$('imFile').files[0];if(f0)$('imFile').onchange({target:$('imFile')})};
+  $('imGo').onclick=()=>{IMP.cs=$('imS').value;const cs=csById(IMP.cs),anns=[],h0=mapH();
+    for(const q of data){const a=newAnn('coord',{pt:{x:q.x,y:q.y,z:q.z,d:q.d},cs:cs.id,n:q.n,h0});if(cs.leader!=='none')a.tp=defTp(a.pt,csH(a));matAnn(a);anns.push(a)}
+    pushHist('add',anns);$('sheet').style.display='none';flash(anns.length+' نقطه وارد شد');
+    const xs=data.map(q=>q.x),ys=data.map(q=>q.y);view.cx=(Math.min(...xs)+Math.max(...xs))/2;view.cy=(Math.min(...ys)+Math.max(...ys))/2;
+    const w=Math.max(...xs)-Math.min(...xs),hh=Math.max(...ys)-Math.min(...ys),ext=Math.max(w,hh,1e-6);view.s=Math.min(W,H)*.8/ext;renderPanel();req()}}
+
+/* ===== مکان من و پیاده‌سازی ===== */
+const LOC={on:false,wid:null,pos:null,tgt:null,follow:false,zone:'auto',err:''};
+try{const z=localStorage.getItem('mv_utmz');if(z)LOC.zone=z}catch(_){}
+function llToUtm(lat,lon,zone){
+  const a=6378137,f0=1/298.257223563,k0=.9996,e2=f0*(2-f0),ep2=e2/(1-e2),rad=Math.PI/180;
+  const z=zone||Math.floor((lon+180)/6)+1,lon0=(z*6-183)*rad,ph=lat*rad,la=lon*rad;
+  const N=a/Math.sqrt(1-e2*Math.sin(ph)**2),T=Math.tan(ph)**2,C=ep2*Math.cos(ph)**2,A=(la-lon0)*Math.cos(ph);
+  const M=a*((1-e2/4-3*e2*e2/64-5*e2**3/256)*ph-(3*e2/8+3*e2*e2/32+45*e2**3/1024)*Math.sin(2*ph)+(15*e2*e2/256+45*e2**3/1024)*Math.sin(4*ph)-(35*e2**3/3072)*Math.sin(6*ph));
+  const E=k0*N*(A+(1-T+C)*A**3/6+(5-18*T+T*T+72*C-58*ep2)*A**5/120)+500000;
+  let Nn=k0*(M+N*Math.tan(ph)*(A*A/2+(5-T+9*C+4*C*C)*A**4/24+(61-58*T+T*T+600*C-330*ep2)*A**6/720));if(lat<0)Nn+=1e7;
+  return {E,N:Nn,zone:z}}
+function locStart(){
+  if(!navigator.geolocation)return flash('این دستگاه موقعیت‌یاب ندارد');
+  LOC.on=true;LOC.err='';
+  LOC.wid=navigator.geolocation.watchPosition(p=>{const zn=LOC.zone==='auto'?0:+LOC.zone,u=llToUtm(p.coords.latitude,p.coords.longitude,zn);
+      LOC.pos={x:u.E,y:u.N,acc:p.coords.accuracy,zone:u.zone,lat:p.coords.latitude,lon:p.coords.longitude};
+      if(LOC.follow&&DB){view.cx=u.E;view.cy=u.N}if(tool==='loc')renderPanel();req()},
+    e=>{LOC.err=e.code===1?'اجازه‌ی موقعیت داده نشد (تنظیمات مرورگر یا گوشی)':'موقعیت در دسترس نیست';if(tool==='loc')renderPanel()},{enableHighAccuracy:true,maximumAge:1000,timeout:20000});
+  renderPanel();req()}
+function locStop(){if(LOC.wid!=null)navigator.geolocation.clearWatch(LOC.wid);LOC.wid=null;LOC.on=false;LOC.pos=null;LOC.follow=false;renderPanel();req()}
+NEWT.loc={pts:1,
+  panel(){let h='';const zs={auto:'خودکار'};for(let z=36;z<=44;z++)zs[z]=String(z);
+    h+=`<div class="fl keep"><label>منطقه‌ی UTM</label><select id="lcZ">${opts(zs,LOC.zone)}</select></div>`;
+    if(!LOC.on)h+='<div class="hint keep">با روشن‌کردن، موقعیت شما روی نقشه (در مختصات UTM) نشان داده می‌شود. برای نقشه‌ی محلی خاموش بماند.</div>';
+    else if(LOC.err)h+=`<div class="hint keep" style="color:var(--warn)">${LOC.err}</div>`;
+    else if(!LOC.pos)h+='<div class="hint keep">در حال یافتن موقعیت…</div>';
+    else{const p=LOC.pos;h+=row('شرق (X)',f(p.x))+row('شمال (Y)',f(p.y))+row('دقت (متر)',f(p.acc))+row('منطقه',String(p.zone));
+      if(LOC.tgt){const dx=LOC.tgt.x-p.x,dy=LOC.tgt.y-p.y,az=((Math.atan2(dx,dy)*180/Math.PI)+360)%360;h+=row('تا هدف: فاصله',f(Math.hypot(dx,dy)),'big')+row('آزیموت',dmsStr(az))+row('ΔX / ΔY',f(dx)+' / '+f(dy))}
+      else h+='<div class="hint keep">برای پیاده‌سازی، نقطه‌ی هدف را روی نقشه بزنید</div>'}
+    return h+btns([['ed:lcon',LOC.on?'⏹ خاموش':'▶ روشن',0,!LOC.on],['ed:lcctr','مرکز روی من',!LOC.pos],['ed:lcfol',(LOC.follow?'☑':'☐')+' دنبال‌کردن',!LOC.pos],['ed:lcclr','حذف هدف',!LOC.tgt]])},
+  auto(){const p=pts.pop();if(p){LOC.tgt={x:p.x,y:p.y};renderPanel();req()}}};
+NACT.lcon=()=>{LOC.on?locStop():locStart()};
+NACT.lcctr=()=>{if(LOC.pos){view.cx=LOC.pos.x;view.cy=LOC.pos.y;req()}};
+NACT.lcfol=()=>{LOC.follow=!LOC.follow;if(LOC.follow&&LOC.pos){view.cx=LOC.pos.x;view.cy=LOC.pos.y}req()};
+NACT.lcclr=()=>{LOC.tgt=null};
+Object.assign(ICONS,{i_play:'<path d="M7 4l13 8-13 8z"/>',i_stop:'<rect x="6" y="6" width="12" height="12" rx="1"/>'});Object.assign(BI,{'ed:lcon':'i_play','ed:lcctr':'i_ctr','ed:lcclr':'i_clr'});
+$('panel').addEventListener('change',e=>{if(e.target.id==='lcZ'){LOC.zone=e.target.value;try{localStorage.setItem('mv_utmz',LOC.zone)}catch(_){}if(LOC.on){locStop();locStart()}}});
+{const _oe4=overlayExtra;overlayExtra=function(a,b,c){_oe4(a,b,c);
+  if(LOC.tgt){const [p,q]=w2s(LOC.tgt.x,LOC.tgt.y);g.save();g.strokeStyle='#ff453a';g.lineWidth=2;g.beginPath();g.arc(p,q,10,0,7);g.moveTo(p-16,q);g.lineTo(p+16,q);g.moveTo(p,q-16);g.lineTo(p,q+16);g.stroke();g.restore()}
+  if(LOC.on&&LOC.pos){const [p,q]=w2s(LOC.pos.x,LOC.pos.y);g.save();
+    if(LOC.tgt){const [tp,tq]=w2s(LOC.tgt.x,LOC.tgt.y);g.strokeStyle='#ff453a';g.setLineDash([6,4]);g.lineWidth=2;g.beginPath();g.moveTo(p,q);g.lineTo(tp,tq);g.stroke();g.setLineDash([]);
+      const d=Math.hypot(LOC.tgt.x-LOC.pos.x,LOC.tgt.y-LOC.pos.y);g.font='bold 13px sans-serif';g.fillStyle='#fff';g.fillText(f(d),(p+tp)/2+6,(q+tq)/2-6)}
+    const r=Math.max(8,Math.min(400,LOC.pos.acc*view.s));g.fillStyle='rgba(10,132,255,.16)';g.strokeStyle='rgba(10,132,255,.5)';g.lineWidth=1;g.beginPath();g.arc(p,q,r,0,7);g.fill();g.stroke();
+    g.fillStyle='#0a84ff';g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.arc(p,q,8,0,7);g.fill();g.stroke();g.restore()}}}
+
+/* ===== دایمنشن شعاع، قطر و زاویه ===== */
+function rdimGeo(a){
+  const ds=dsById(a.ds),ts=tsById(ds.ts),h=ds.h>0?ds.h:(ts.h>0?ts.h:a.h0),A=h*(ds.ar>0?ds.ar:1),polys=[],txts=[],z=a.c?a.c.z||0:0,col=ds.col;
+  const T=(x,y,s,ah)=>txts.push({x,y,z,h,s,rot:0,ah:ah||'center',av:'middle',f:ts.font,xs:ts.xs});
+  if(a.dk==='drad'||a.dk==='ddia'){
+    const c=a.c,u={x:Math.cos(a.t),y:Math.sin(a.t)},P={x:c.x+a.r*u.x,y:c.y+a.r*u.y};
+    if(a.dk==='drad'){
+      const ext={x:P.x+u.x*h*2.2,y:P.y+u.y*h*2.2};polys.push({f:[c.x,c.y,ext.x,ext.y],closed:false});
+      const ar=arrowPts(P.x,P.y,-u.x,-u.y,A,ds.arrow);polys.push({f:ar.f,closed:ar.closed});
+      T(ext.x+u.x*h*.4+(u.x>=0?h*.2:-h*.2),ext.y+u.y*h*.6,dimStr(a.r,'R=',ds),u.x>=0?'left':'right')}
+    else{
+      const Q={x:c.x-a.r*u.x,y:c.y-a.r*u.y};polys.push({f:[Q.x,Q.y,P.x,P.y],closed:false});
+      let ar=arrowPts(P.x,P.y,-u.x,-u.y,A,ds.arrow);polys.push({f:ar.f,closed:ar.closed});ar=arrowPts(Q.x,Q.y,u.x,u.y,A,ds.arrow);polys.push({f:ar.f,closed:ar.closed});
+      const ang=ROT(Math.atan2(u.y,u.x));txts.push({x:c.x-Math.sin(ang)*h*.9,y:c.y+Math.cos(ang)*h*.9,z,h,s:dimStr(2*a.r,'Ø=',ds),rot:ang,ah:'center',av:'middle',f:ts.font,xs:ts.xs})}}
+  else{
+    const v=a.pts[0],a1=Math.atan2(a.pts[1].y-v.y,a.pts[1].x-v.x),a2=Math.atan2(a.pts[2].y-v.y,a.pts[2].x-v.x);let sw=a2-a1;while(sw>Math.PI)sw-=2*Math.PI;while(sw<-Math.PI)sw+=2*Math.PI;
+    const r=Math.min(Math.hypot(a.pts[1].x-v.x,a.pts[1].y-v.y),Math.hypot(a.pts[2].x-v.x,a.pts[2].y-v.y))*.7||h*3,n=Math.max(6,Math.ceil(Math.abs(sw)/(Math.PI/36))),f1=[];
+    for(let i=0;i<=n;i++){const t=a1+sw*i/n;f1.push(v.x+r*Math.cos(t),v.y+r*Math.sin(t))}polys.push({f:f1,closed:false});
+    polys.push({f:[v.x,v.y,v.x+r*1.15*Math.cos(a1),v.y+r*1.15*Math.sin(a1)],closed:false},{f:[v.x,v.y,v.x+r*1.15*Math.cos(a2),v.y+r*1.15*Math.sin(a2)],closed:false});
+    const m=a1+sw/2;T(v.x+(r+h*1.2)*Math.cos(m),v.y+(r+h*1.2)*Math.sin(m),dmsStr(Math.abs(sw)*180/Math.PI))}
+  return {polys,txts,col,h}}
+const radTap=k=>(x,y)=>{const o=pickEntity(x,y);if(!o||o.s!==undefined||o.ann){flash('روی یک دایره یا کمان ضربه بزنید');return}
+  selSeg=pickSeg;const C=arcOf(o);if(!C){flash('این شیء دایره یا کمان نیست');return}
+  const [wx,wy]=s2w(x,y),a=newAnn('rdim',{dk:k,c:{x:C.cx,y:C.cy,z:C.z||0},r:C.r,t:Math.atan2(wy-C.cy,wx-C.cx),ds:dsCur().id,h0:autoH()});matAnn(a);pushHist('add',[a]);flash('درج شد');renderPanel();req()};
+NEWT.drad={tap:radTap('drad'),panel(){return '<div class="hint keep">روی دایره یا کمان ضربه بزنید (جهت ضربه، محل پیکان را تعیین می‌کند)</div>'+btns([['dstyle','🎨 استایل']])}};
+NEWT.ddia={tap:radTap('ddia'),panel(){return '<div class="hint keep">روی دایره یا کمان ضربه بزنید (جهت ضربه، راستای قطر را تعیین می‌کند)</div>'+btns([['dstyle','🎨 استایل']])}};
+NEWT.dang={pts:1,panel(){return `<div class="hint keep">${['رأس زاویه را مشخص کنید','نقطه‌ی روی ضلع اول را مشخص کنید','نقطه‌ی روی ضلع دوم را مشخص کنید'][Math.min(pts.length,2)]}</div>`+btns([['undo','↶ حذف آخرین',!pts.length],['dstyle','🎨 استایل']])},
+  auto(){if(pts.length<3)return;const P=pts.splice(0,3).map(q=>({x:q.x,y:q.y,z:q.z||0}));
+    if(Math.hypot(P[1].x-P[0].x,P[1].y-P[0].y)<1e-12||Math.hypot(P[2].x-P[0].x,P[2].y-P[0].y)<1e-12)return flash('نقطه‌ها یکی است');
+    const a=newAnn('rdim',{dk:'dang',pts:P,ds:dsCur().id,h0:autoH()});matAnn(a);pushHist('add',[a]);flash('درج شد')}};
 
 buildTools();syncChips();loadFonts();$('ver').textContent='v'+APP_VER;applyHeaderIcons();showWelcome();
 (async()=>{try{const k=localStorage.getItem('mv_resume');if(k){localStorage.removeItem('mv_resume');await loadSaved(k,'r:');isDirty=true;setDirtyUI()}}catch(_){}refreshSaved();showNews()})();
