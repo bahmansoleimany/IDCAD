@@ -197,6 +197,36 @@ html{background:var(--bar)}
 #sheetBox.setbox{height:min(78vh,560px)}
 label.lr{flex-direction:row-reverse}
 .lr select,.lr input[type=number],.lr input[type=text]{text-align:left;direction:ltr}
+
+/* v2.0 */
+html,body{background:var(--bar)}#wrap{background:var(--bg)}
+#toast{position:fixed;left:50%;top:66%;z-index:60;transform:translate(-50%,-50%) scale(.2);opacity:0;pointer-events:none;background:#000;color:#fff;border-radius:999px;padding:9px 18px 9px 14px;display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px;max-width:86vw;white-space:nowrap;direction:rtl;--tc:#3ea6ff;box-shadow:0 8px 28px rgba(0,0,0,.55),0 0 0 1.5px rgba(255,255,255,.2),0 0 22px var(--tc)}
+#toast[data-k=on]{--tc:#33c27f}#toast[data-k=off]{--tc:#ff6b6b}
+#toast i{width:10px;height:10px;border-radius:50%;background:var(--tc);flex:none;box-shadow:0 0 10px var(--tc);animation:tdot 1s ease-in-out infinite}
+#toast.show{animation:tin .42s cubic-bezier(.2,1.5,.4,1) forwards}#toast.hide{animation:tout .26s ease-in forwards}
+@keyframes tin{from{transform:translate(-50%,-50%) scale(.2);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
+@keyframes tout{from{opacity:1;transform:translate(-50%,-50%) scale(1)}to{opacity:0;transform:translate(-50%,-50%) scale(.5)}}
+@keyframes tdot{50%{transform:scale(1.35)}}
+#tools .lb{max-height:18px;opacity:1}
+#tools.mini .lb{max-height:0;opacity:0}
+body.cmd #tools:not(.mini) .lb{max-height:18px;opacity:1}
+#tools.mini button{padding:4px 4px;min-width:40px}#tools.mini i{font-size:17px}
+#tools button{transition:padding .28s ease,opacity .25s,background .25s}
+#tools.hasact button:not(.on):not(.open){opacity:.42}
+#tools button.on,#tools button.open{color:var(--acc);background:rgba(62,166,255,.2);box-shadow:inset 0 2px 0 var(--acc);font-weight:700}
+#sub{animation:subin .25s ease}@keyframes subin{from{transform:translateY(16px);opacity:0}}
+#empty{justify-content:flex-start!important;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:max(14px,env(safe-area-inset-top)) 14px 14px}
+#empty>:first-child{margin-top:auto}#empty>:last-child{margin-bottom:auto}
+body.hasSv #brand{width:76px;height:76px;border-radius:18px}
+#saved{position:static!important;width:100%!important;max-width:520px!important;padding:0!important}
+#saved .svh{color:var(--mut);font-size:12px;text-align:right;margin:8px 2px 0}
+.svr{display:flex;gap:6px;margin-top:6px}
+.svr .ld{flex:1;min-width:0;display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:right;padding:10px 12px}
+.svr .ld b{flex:1;min-width:0;font-size:13px;white-space:normal;word-break:break-all;unicode-bidi:plaintext;text-align:start}
+.svr .ld small{color:var(--mut);flex:none}
+.svr .x{flex:0 0 40px;padding:0}
+#sheetBox .lr .nm,#sheetBox .fl label{white-space:normal;overflow:visible;text-overflow:clip;direction:rtl;text-align:right;line-height:1.5;font-size:13px}
+#sheetBox .fl select{max-width:56%;min-width:0}
 </style>
 </head>
 <body>
@@ -453,7 +483,7 @@ const $=id=>document.getElementById(id);
 const cv=$('cv');let g=cv.getContext('2d');
 let W=0,H=0,dpr=1,DB=null,fileName='—';
 const view={cx:0,cy:0,s:1};
-const APP_VER='1.9.0';
+const APP_VER='2.0.0';
 const S={dec:3,snap:true,snapE:true,snapM:true,snapC:true,dark:true,ortho:false,lw:false,font:'naz',lat:'sans',ptxt:'normal',minTxt:0,mode:'edit',dlm:'auto',dom:'auto',pmin:false,idq:true,cbg:true,lps:'m',lpz:6,snapPt:true,snapP:true,snapX:true,snapQ:true,snapN:false,cint:1,showDef:false,showPts:true,txm:'fixed',txf:11,rep:false,ask:true,dcol:0xffa500,imm:true,auto:true,autoSec:30};
 const FONTS={naz:'نازنین',nazb:'نازنین پررنگ',titr:'تیتر',lotus:'لوتوس',zar:'زر',yagut:'یاقوت',mitra:'میترا',traffic:'ترافیک',calibri:'کالیبری (لاتین)',sys:'فونت سیستم'};
 const LATS={sans:'بدون سر (ساده)',serif:'سریف (کتابی)',mono:'هم‌عرض',cur:'دست‌نویس',cal:'کالیبری'};const LATF={cal:"'F_calibri',Calibri,Carlito,Tahoma,sans-serif",sans:"Tahoma,'DejaVu Sans',Arial,sans-serif",serif:"Georgia,'Times New Roman','DejaVu Serif',serif",mono:"Menlo,Consolas,'Courier New',monospace",cur:"'Snell Roundhand','Comic Sans MS',cursive"};
@@ -956,7 +986,7 @@ const byId=(L,id)=>L.find(x=>x.id===id)||L[0];
 const tsById=id=>byId(TS,id),dsById=id=>byId(DSL,id),csById=id=>byId(CSL,id);
 const dsCur=()=>DSL[dsi]||DSL[0],csCur=()=>CSL[csi]||CSL[0],tsCur=()=>TS[tsi]||TS[0];
 const uid=()=>'s'+Math.random().toString(36).slice(2,8);
-const NEWS=['ارتفاع نقطه و پروفیل طولی از خط‌ها، منحنی‌ها و نقطه‌های دارای ارتفاع؛ درج پروفیل روی نقشه','وارد کردن نقطه از فایل متنی با سبک برچسب (شماره، ارتفاع، توضیح)','مکان من روی نقشه (UTM) و پیاده‌سازی تا نقطه‌ی هدف','ویرایش پلی‌لاین: الحاق، بستن، افزودن، حذف و جابه‌جایی رأس','قرینه، آرایه (مستطیلی و قطبی)، کشش و تطبیق ویژگی','دایمنشن شعاع، قطر و زاویه؛ انتخاب سریع و مجموع طول','چرخش و مقیاس با اهرم زنده و پیش‌نمایش؛ انتخاب داخل خود دستور','متن آزاد با کادر و صفحه‌کلید (فارسی و English)؛ نوشته‌های کاتب با فونت خطی درست خوانده می‌شوند','دکمه‌های پنل با نماد؛ کرکره‌ی کلیدهای اسنپ و عمود در گوشه‌ی بالا-چپ؛ ویژگی‌ها بی‌نیاز از تأیید','اصلاح منفجر کردن کمان، اکستند تا ضلع خود پلی‌لاین و نوار پایین صفحه']
+const NEWS=['صفحه‌ی ورود: ده نقشه‌ی آخر به‌صورت فهرست زیر هم با نام کامل','زبانه‌ها با نام؛ با باز شدن یک زبانه نوار کوچک می‌شود و بعد از پایان یا لغو دستور برمی‌گردد','پیام کلیدها به شکل کپسول متحرک','دستگیره‌های آبی روی خط، پلی‌لاین و کمان؛ نگه‌داشتن: افزودن، حذف و جابه‌جایی رأس؛ تغییر شعاع کمان با دستگیره‌ی وسط','دکمه‌ی «ویژگی‌ها» در پنل پایین برای هر شیء انتخاب‌شده','علامت مرکز دایره و کمان با اندازه‌ی قابل تغییر','کادر و پس‌زمینه‌ی متن؛ تغییر اندازه‌ی متن با دستگیره','ارتفاع نقطه و پروفیل طولی از خط‌ها، منحنی‌ها و نقطه‌های دارای ارتفاع؛ درج پروفیل روی نقشه','وارد کردن نقطه از فایل متنی با سبک برچسب (شماره، ارتفاع، توضیح)','مکان من روی نقشه (UTM) و پیاده‌سازی تا نقطه‌ی هدف','ویرایش پلی‌لاین: الحاق، بستن، افزودن، حذف و جابه‌جایی رأس','قرینه، آرایه (مستطیلی و قطبی)، کشش و تطبیق ویژگی','دایمنشن شعاع، قطر و زاویه؛ انتخاب سریع و مجموع طول','چرخش و مقیاس با اهرم زنده و پیش‌نمایش؛ انتخاب داخل خود دستور','متن آزاد با کادر و صفحه‌کلید (فارسی و English)؛ نوشته‌های کاتب با فونت خطی درست خوانده می‌شوند','دکمه‌های پنل با نماد؛ کرکره‌ی کلیدهای اسنپ و عمود در گوشه‌ی بالا-چپ؛ ویژگی‌ها بی‌نیاز از تأیید','اصلاح منفجر کردن کمان، اکستند تا ضلع خود پلی‌لاین و نوار پایین صفحه']
 
 /* ---- متن ---- */
 function paintText(t,s,sx,sy,col,halo){
@@ -966,7 +996,7 @@ function paintText(t,s,sx,sy,col,halo){
   let str;if(t._k===S.ptxt&&t._fs!==undefined)str=t._fs;else{str=fixFa(t.s,t.mine);t._fs=str;t._k=S.ptxt}
   const RN=t.runs&&t.runs.length?t.runs:null,lines=RN?RN.map(r=>r.map(q=>q[0]).join('')):str.split('\n'),lh=px*1.35,n=lines.length;let off=0;
   if(t.av==='middle')off=-(n-1)*lh/2;else if(t.av==='bottom')off=-(n-1)*lh;
-  const wantBg=S.cbg&&t.ann&&t.ann.kind==='coord',wantFr=!!t.fr;
+  const wantBg=(S.cbg&&t.ann&&t.ann.kind==='coord')||(t.fr&&t.fr.bg),wantFr=!!t.fr&&!t.fr.nob;
   if((wantBg||wantFr)&&px>=3){let mw=0;for(const l of lines)mw=Math.max(mw,g.measureText(l).width);
     const pd=px*0.16,x0=t.ah==='center'?-mw/2:t.ah==='right'?-mw:0,a0=t.av==='middle'?px*0.62:t.av==='bottom'?px*1.0:px*0.88,ry=off-a0-pd*0.4,rh=(n-1)*lh+px*1.2+pd*0.8;
     const rr=(t.fr&&t.fr.shape==='round')?Math.min(rh/2,px*0.45):0,rp=()=>{g.beginPath();if(rr>0&&g.roundRect)g.roundRect(x0-pd,ry,mw+pd*2,rh,rr);else g.rect(x0-pd,ry,mw+pd*2,rh)};
@@ -1005,7 +1035,7 @@ function annGeo(a){
   if(a.kind==='dim'){const ds=dsById(a.ds),g2=dimGeom(a.dk,a.pts,a.arc,ds,a.h0,a.mode);if(!g2||!g2.txt)return null;
     const ts=tsById(ds.ts);g2.txts=[Object.assign({z:a.pts[0].z||0,h:g2.h,f:ts.font,xs:ts.xs},g2.txt)];g2.col=ds.col;return g2}
   if(a.kind==='coord')return coordGeo(a);
-  if(a.kind==='text')return textGeo(a);if(a.kind==='table')return tableGeo(a);if(a.kind==='rdim')return rdimGeo(a);return null}
+  if(a.kind==='cmark')return cmarkGeo(a);if(a.kind==='text')return textGeo(a);if(a.kind==='table')return tableGeo(a);if(a.kind==='rdim')return rdimGeo(a);return null}
 function setDel(o,v){o.del=v;if(o.isAnn)o.objs.forEach(x=>x.del=v)}
 let redoS=[];
 function pushHist(kind,items,extra){redoS=[];hist.push(Object.assign({kind,items},extra||{}));if(hist.length>300)hist.shift();updUndo();dirty();
@@ -1055,7 +1085,7 @@ function delSet(){const items=new Set();for(const o of expandAnn(selSet)){if(o.d
 function selPanel(){let h='';
   if(!selSet.length)h+='<div class="hint">ضربه: انتخاب تکی (دوباره ضربه = برداشتن) • کشیدن ساده: جابه‌جایی نقشه • نگه‌داشتن نیم‌ثانیه سپس کشیدن به سمت راست: پنجره‌ی <b style="color:#3ea6ff">آبی</b> (فقط اشیای کاملاً داخل) • کشیدن به سمت چپ: پنجره‌ی <b style="color:#33c27f">سبز</b> (هرچه لمس شود) • بزرگ‌نمایی: با دو انگشت</div>';
   else{const c={};let len=0;const items=new Set(selSet.map(o=>o.ann||o));
-    for(const o of items){const k=o.isAnn?({dim:'دایمنشن',coord:'برچسب مختصات',text:'متن'}[o.kind]):(o.s!==undefined?'متن':o.info.type);c[k]=(c[k]||0)+1}
+    for(const o of items){const k=o.isAnn?({dim:'دایمنشن',coord:'برچسب مختصات',text:'متن',cmark:'علامت مرکز'}[o.kind]):(o.s!==undefined?'متن':o.info.type);c[k]=(c[k]||0)+1}
     for(const o of selSet)if(o.s===undefined&&!o.ann)len+=entInfo(o).len;
     h+=row('تعداد انتخاب',items.size,'big')+row('جمع طول',f(len))+`<div class="sn" dir="ltr">${Object.entries(c).map(([k,v])=>k+'×'+v).join(' , ')}</div>`;
     {const dA=[...new Set(selSet.map(o=>o.ann).filter(a=>a&&a.kind==='dim'))];
@@ -1186,9 +1216,9 @@ function coordGeo(a){
     txts.push({x:T.x,y:T.y,z,h,s:str,rot:0,ah:sg>0?'left':'right',av:'middle',f:ts.font,xs:ts.xs,runs,frame:fr})}
   return {polys,txts,col:0xffa500,h}}
 function textGeo(a){
-  const ts=tsById(a.ts),h=ts.h>0?ts.h:a.h0,p=a.p,z=p.z||0;
+  const ts=tsById(a.ts),h=a.hh>0?a.hh:(ts.h>0?ts.h:a.h0),p=a.p,z=p.z||0;
   return {polys:[{f:[p.x,p.y],closed:false,type:'POINT',z:[z],sn:[[p.x,p.y,z,'n']]}],
-    txts:[a.box?{x:p.x+(a.ah==='right'?-h*.3:h*.3),y:p.y-h*1.0,z,h,s:a.s,rot:0,ah:a.ah||'left',av:'alphabetic',f:ts.font,xs:ts.xs}:{x:p.x+h*.3,y:p.y+h*.3,z,h,s:a.s,rot:0,ah:'left',av:'alphabetic',f:ts.font,xs:ts.xs}],col:0xffa500,h}}
+    txts:[a.box?{x:p.x+(a.ah==='right'?-h*.3:h*.3),y:p.y-h*1.0,z,h,s:a.s,rot:0,ah:a.ah||'left',av:'alphabetic',f:ts.font,xs:ts.xs,frame:txFr(a)}:{x:p.x+h*.3,y:p.y+h*.3,z,h,s:a.s,rot:0,ah:'left',av:'alphabetic',f:ts.font,xs:ts.xs,frame:txFr(a)}],col:0xffa500,h}}
 function insertCoord(p,tp){p=p||tent;if(!p)return;const cs=csCur();
   const a=newAnn('coord',{pt:cl(p),cs:cs.id,n:CI.n,h0:mapH()});
   if(cs.leader!=='none')a.tp=tp||tentT||defTp(p,csH(a));
@@ -3052,6 +3082,154 @@ NEWT.dang={pts:1,panel(){return `<div class="hint keep">${['رأس زاویه ر
   auto(){if(pts.length<3)return;const P=pts.splice(0,3).map(q=>({x:q.x,y:q.y,z:q.z||0}));
     if(Math.hypot(P[1].x-P[0].x,P[1].y-P[0].y)<1e-12||Math.hypot(P[2].x-P[0].x,P[2].y-P[0].y)<1e-12)return flash('نقطه‌ها یکی است');
     const a=newAnn('rdim',{dk:'dang',pts:P,ds:dsCur().id,h0:autoH()});matAnn(a);pushHist('add',[a]);flash('درج شد')}};
+
+/* ================= نسخه‌ی ۲٫۰ ================= */
+/* ---- پیام کپسولی ---- */
+let _ttm=null;
+flash=function(m,kind){
+  let d=$('toast');if(!d){d=document.createElement('div');d.id='toast';document.body.appendChild(d)}
+  d.className='';d.dataset.k=kind||'';d.innerHTML='<i></i><span></span>';d.querySelector('span').textContent=m;
+  void d.offsetWidth;d.classList.add('show');clearTimeout(_ttm);
+  _ttm=setTimeout(()=>{d.classList.remove('show');d.classList.add('hide')},kind?1500:1250)};
+{const NM={snap:'اسنپ',ortho:'عمود',lw:'ضخامت خط',rep:'تکرار دستور',ask:'پرسش انتخاب',em:'انتخاب حد'};
+ document.querySelectorAll('#chips button').forEach(b=>{const k=b.dataset.c;if(NM[k])b.addEventListener('click',()=>flash(NM[k]+(S[k]?' روشن شد':' خاموش شد'),S[k]?'on':'off'))})}
+
+/* ---- زبانه‌ها ---- */
+{const _bt=buildTools;buildTools=function(){_bt();const T=$('tools');if(!T)return;
+  const mini=S.mode!=='view'&&(!!openG||(tool!=='sel'&&tool!=='pan'));
+  T.classList.toggle('mini',mini);T.classList.toggle('hasact',S.mode!=='view'&&!!T.querySelector('button.on,button.open'))}}
+Object.assign(ICONS,{g_ins:'<path d="M3.5 19 9.5 5l6 14M6 14h7"/><path d="M19.5 7v12"/>',
+  cen:'<circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/>'});
+{const dg=GROUPS.find(x=>x.id==='draw');if(dg&&!dg.items.some(i=>i[0]==='cen'))dg.items.push(['cen','⊕','علامت مرکز']);TN.cen='علامت مرکز';TN.gvm='جابه‌جایی دستگیره'}
+MEAS.cen=1;MEAS.gvm=1;PMIN.add('cen');PMIN.add('gvm');
+
+/* ---- صفحه‌ی ورود ---- */
+refreshSaved=async function(){
+  const B=$('saved');if(!B)return;let ms=[];try{ms=await idb.metas()}catch(_){}
+  ms.sort((a,b)=>b.t-a.t);ms=ms.slice(0,10);document.body.classList.toggle('hasSv',!!ms.length);
+  B.innerHTML=ms.length?'<div class="svh">نقشه‌های اخیر</div><div class="svl">'+ms.map((m,i)=>`<div class="svr"><button class="ld" data-ld="${i}"><b>${esc(m.name)}</b><small>${new Date(m.t).toLocaleDateString('fa-IR')}</small></button><button class="x" data-rm="${i}" title="حذف">✕</button></div>`).join('')+'</div>':'';
+  B.onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.ld!==undefined){try{await loadSaved(ms[+b.dataset.ld].id||ms[+b.dataset.ld].name)}catch(err){msg('خطا',String(err&&err.message||err))}}
+    else if(b.dataset.rm!==undefined){const kk=ms[+b.dataset.rm].id||ms[+b.dataset.rm].name;await idb.del('p:'+kk);await idb.del('m:'+kk);refreshSaved()}}};
+refreshSaved();
+{const _di=devInfo;devInfo=function(){let s=_di();try{s+=' · app='+Math.round($('app').getBoundingClientRect().height)+' · cls='+(document.body.className||'-')+' · tool='+tool}catch(_){}return s}}
+
+/* ---- متن: کادر، پس‌زمینه، اندازه ---- */
+function txFr(a){const f=a.fr;return f&&(f.shape!=='none'||f.bg)?{col:0xffa500,shape:f.shape==='round'?'round':'rect',bg:!!f.bg,nob:f.shape==='none'}:null}
+ANK.push('hh','fr','fk');
+function annDef(a){if(a.kind==='text'){if(a.fr===undefined)a.fr={shape:'none',bg:false};if(a.hh===undefined)a.hh=0}if(a.kind==='cmark'&&a.fk===undefined)a.fk=.2}
+function annEdit(a,mut){annDef(a);const from=annSnap(a);mut(a);const to=annSnap(a);regen(a);pushHist('edit',[],{adds:[],dels:[],anns:[{a,from,to}]});selSet=a.objs.slice();renderPanel();req()}
+function cmarkGeo(a){const c=a.c,L=Math.max(a.r*(a.fk>0?a.fk:.2),1e-9),z=c.z||0,col=S.dcol||0xffa500;
+  return {polys:[{f:[c.x-L,c.y,c.x+L,c.y],closed:false,type:'LINE',col,z:[z,z],sn:[[c.x,c.y,z,'n']]},{f:[c.x,c.y-L,c.x,c.y+L],closed:false,type:'LINE',col,z:[z,z],sn:[]}],txts:[],col,h:L}}
+NEWT.cen={panel(){return '<div class="hint keep">روی دایره یا کمان بزنید تا علامت + در مرکزش درج شود. اندازه را با دکمه‌ی «ویژگی‌ها» می‌توانید تغییر دهید.</div>'},
+  tap(x,y){const o=pickEntity(x,y);if(!o||o.s!==undefined||o.ann||!o.info||!o.info.c||!(o.info.r>0)||(o.info.type!=='CIRCLE'&&o.info.type!=='ARC'))return flash('یک دایره یا کمان را بزنید');
+    const I=o.info,a=newAnn('cmark',{c:{x:I.c[0],y:I.c[1],z:I.c[2]||0},r:I.r,fk:.2,h0:mapH()});matAnn(a);pushHist('add',[a]);flash('علامت مرکز درج شد')}};
+
+/* ---- ویژگی‌ها ---- */
+const PO={o:null,open:false,hl:0};
+function selOne(){const s=new Set(selSet.map(o=>o.ann||o));return s.size===1?[...s][0]:null}
+function propInfoRows(o){if(o.s!==undefined)return row('نوع','متن')+row('محتوا',esc(String(o.s).slice(0,40)));
+  const I=o.info||{},e=entInfo(o);let h=row('نوع',I.type||'—')+row('لایه',esc(o.L&&o.L.name||'—'));if(e&&isFinite(e.len))h+=row('طول',f(e.len));if(e&&e.r)h+=row('شعاع',f(e.r));return h}
+function annProps(a){annDef(a);let h='';
+  if(a.kind==='text'){const ts=tsById(a.ts),hh=a.hh>0?a.hh:(ts.h>0?ts.h:a.h0);
+    h+=`<div class="fl keep"><label for="pa_h">ارتفاع متن</label><input type="number" id="pa_h" inputmode="decimal" step="any" value="${+(+hh).toFixed(5)}"></div>
+    <div class="fl keep"><label for="pa_fr">کادر دور متن</label><select id="pa_fr">${opts({none:'بدون کادر',rect:'مستطیل با گوشه‌ی صاف',round:'مستطیل با گوشه‌ی گرد'},a.fr.shape)}</select></div>
+    <label class="lr keep"><input type="checkbox" id="pa_bg" ${a.fr.bg?'checked':''}><span class="nm" style="direction:rtl;text-align:right">پس‌زمینه‌ی ساده پشت متن</span></label>`}
+  else if(a.kind==='cmark')h+=`<div class="fl keep"><label for="pa_fk">اندازه‌ی علامت (درصد شعاع)</label><input type="number" id="pa_fk" inputmode="decimal" step="any" value="${+(a.fk*100).toFixed(2)}"></div>`;
+  else if(a.kind==='coord'&&a.pt)h+=row('X',f(a.pt.x))+row('Y',f(a.pt.y))+row('Z',f(a.pt.z||0))+'<div class="hint keep">برای تغییر سبک از «سبک مختصات» در زبانه‌ی درج استفاده کنید.</div>';
+  else h+='<div class="hint keep">برای این شیء از دکمه‌های همین پنل استفاده کنید.</div>';
+  return h}
+function propSection(){
+  if(S.mode==='view'||XPC)return '';const o=selOne();if(!o)return '';
+  if(PO.o!==o){const keep=PO.open&&hist.length>PO.hl&&hist[hist.length-1].kind==='edit';PO.o=o;PO.hl=hist.length;if(!keep)PO.open=false}
+  if(!PO.open)return btns([['ed:v20prop','ℹ️ ویژگی‌ها']]);
+  let h='<div class="sn" style="margin-top:8px">ویژگی‌ها</div>';
+  if(o.isAnn)h+=annProps(o);else{sel=o;h+=propInfoRows(o)+propEdit()}
+  return h+btns([['ed:v20propx','▴ بستن ویژگی‌ها']])}
+{const _sp3=selPanel;selPanel=function(){return _sp3()+propSection()}}
+NACT.v20prop=()=>{PO.open=true;PO.o=selOne();PO.hl=hist.length;renderPanel()};
+NACT.v20propx=()=>{PO.open=false;renderPanel()};
+Object.assign(ICONS,{i_info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',i_up:'<path d="M6 15l6-6 6 6"/>'});
+$('panel').addEventListener('change',e=>{const id=e.target.id;if(!id||id.slice(0,3)!=='pa_')return;const a=selOne();if(!a||!a.isAnn)return;
+  const v=parseFloat(e.target.value);
+  annEdit(a,x=>{if(id==='pa_h'){if(v>0)x.hh=v}else if(id==='pa_fr')x.fr=Object.assign({},x.fr||{},{shape:e.target.value});else if(id==='pa_bg')x.fr=Object.assign({},x.fr||{shape:'none'},{bg:e.target.checked});else if(id==='pa_fk'){if(v>0)x.fk=v/100}})});
+
+/* ---- دستگیره‌ها ---- */
+function gripsOf(o){
+  if(!o||o.del||o.ann||o.s!==undefined||!o.info)return [];const I=o.info,P=o.pts,G=[];
+  if(I.type==='ARC'&&I.c&&I.r>0){const a0=Math.atan2(P[1]-I.c[1],P[0]-I.c[0]),at=a=>({x:I.c[0]+I.r*Math.cos(a),y:I.c[1]+I.r*Math.sin(a)});
+    G.push({k:'as',x:P[0],y:P[1]},Object.assign({k:'am'},at(a0+I.sw/2)),Object.assign({k:'ae'},at(a0+I.sw)));return G}
+  if(!plyOK(o)||!/^(LINE|LWPOLYLINE|POLYLINE)$/.test(I.type))return G;
+  const {W,closed}=plyData(o);if(W.length>80)return G;const n=W.length,ns=closed?n:n-1;
+  W.forEach((v,i)=>G.push({k:'v',i,x:v[0],y:v[1]}));
+  if(n<=40)for(let i=0;i<ns;i++){const B=W[(i+1)%n];G.push({k:'sm',i,x:(W[i][0]+B[0])/2,y:(W[i][1]+B[1])/2})}
+  return G}
+function arc3(o,kind,pt){const I=o.info,P=o.pts,c=I.c,a0=Math.atan2(P[1]-c[1],P[0]-c[0]),at=a=>[c[0]+I.r*Math.cos(a),c[1]+I.r*Math.sin(a)];
+  let A=[P[0],P[1]],M=at(a0+I.sw/2),B=at(a0+I.sw);if(kind==='as')A=[pt.x,pt.y];else if(kind==='am')M=[pt.x,pt.y];else B=[pt.x,pt.y];
+  const d=2*(A[0]*(M[1]-B[1])+M[0]*(B[1]-A[1])+B[0]*(A[1]-M[1]));if(Math.abs(d)<1e-12)return null;
+  const q=p=>p[0]*p[0]+p[1]*p[1],ux=(q(A)*(M[1]-B[1])+q(M)*(B[1]-A[1])+q(B)*(A[1]-M[1]))/d,uy=(q(A)*(B[0]-M[0])+q(M)*(A[0]-B[0])+q(B)*(M[0]-A[0]))/d,r=Math.hypot(A[0]-ux,A[1]-uy);
+  const nrm=x=>{x%=2*Math.PI;return x<0?x+2*Math.PI:x},aa=Math.atan2(A[1]-uy,A[0]-ux),am=Math.atan2(M[1]-uy,M[0]-ux),ab=Math.atan2(B[1]-uy,B[0]-ux),ab2=nrm(ab-aa),am2=nrm(am-aa);
+  return am2<=ab2?{ux,uy,r,st:aa,sw:ab2}:{ux,uy,r,st:ab,sw:nrm(aa-ab)}}
+function gripApply(o,g,pt){
+  if(g.k[0]==='a'){const R=arc3(o,g.k,pt);if(!R)return flash('سه نقطه روی یک خط‌اند');applyEdit([o],[mkArc(o,R.ux,R.uy,R.r,R.st,R.sw,o.info.c[2]||0)],g.k==='am'?'شعاع کمان تغییر کرد':'کمان تغییر کرد');return}
+  const {W,closed}=plyData(o),z=pt.z!=null&&isFinite(pt.z)?pt.z:0;warnArc(o);
+  if(g.k==='v')W[g.i]=[pt.x,pt.y,pt.z!=null&&isFinite(pt.z)?pt.z:W[g.i][2]];
+  else{const A=W[g.i],B=W[(g.i+1)%W.length];W.splice(g.i+1,0,[pt.x,pt.y,pt.z!=null&&isFinite(pt.z)?pt.z:(A[2]+B[2])/2])}
+  applyEdit([o],[mkPoly(o,W,closed)],g.k==='v'?'رأس جابه‌جا شد':'رأس اضافه شد')}
+const GV={v:null};
+NEWT.gvm={panel(){return `<div class="hint keep">${GV.v?'محل تازه را روی نقشه بزنید (با اسنپ دقیق می‌شود)':'ابتدا یک دستگیره را نگه دارید'}</div>`},
+  tap(x,y){const v=GV.v;if(!v)return;GV.v=null;gripApply(v.o,v.g,snapAt(x,y))}};
+function gripMenu(dg){
+  const {o,g}=dg;let h='<h3>دستگیره</h3><div class="btns" style="flex-direction:column">';const acts=[];
+  const add=(id,t,fn)=>{h+=`<button id="gm_${id}">${t}</button>`;acts.push([id,fn])};
+  const startMove=()=>{setTool('gvm');GV.v={o,g};renderPanel();req()};
+  if(g.k==='v'){const {W,closed}=plyData(o);
+    add('mv','جابه‌جایی رأس',startMove);
+    if(W.length>(closed?3:2))add('rm','حذف رأس',()=>{warnArc(o);W.splice(g.i,1);applyEdit([o],[mkPoly(o,W,closed)],'رأس حذف شد')});
+    if(closed||g.i<W.length-1)add('ad','افزودن رأس بعد از این',()=>{const A=W[g.i],B=W[(g.i+1)%W.length];warnArc(o);W.splice(g.i+1,0,[(A[0]+B[0])/2,(A[1]+B[1])/2,(A[2]+B[2])/2]);applyEdit([o],[mkPoly(o,W,closed)],'رأس اضافه شد')})}
+  else if(g.k==='sm'){add('ad','افزودن رأس همین‌جا',()=>gripApply(o,g,{x:g.x,y:g.y,z:null}));add('mv','افزودن رأس در محل دیگر',startMove)}
+  else add('mv',g.k==='am'?'جابه‌جایی (تغییر شعاع کمان)':'جابه‌جایی نقطه‌ی کمان',startMove);
+  h+='</div>';openSheet(h);
+  acts.forEach(([id,fn])=>{$('gm_'+id).onclick=()=>{$('sheet').style.display='none';fn()}})}
+{const _tg2=textGrab;textGrab=function(p){
+  if(tool==='sel'&&!XPC&&S.mode!=='view'&&selSet.length===1){const o=selSet[0],gs=gripsOf(o);let best=null,bd=26;
+    for(const q of gs){const [a,b]=w2s(q.x,q.y),d=Math.hypot(a-p.x,b-p.y);if(d<bd){bd=d;best=q}}
+    if(best)return {k:'grip',o,g:best,sx:p.x,sy:p.y,mv:false,hold:false}}
+  const T=selOne();if(tool==='sel'&&!XPC&&S.mode!=='view'&&T&&T.kind==='text'&&T.objs&&T.objs[0]){const h=txHandle(T);if(h&&Math.hypot(h.a-p.x,h.b-p.y)<34)return {k:'tsz',a:T,t:T.objs[0],wl:h.wl,ax:h.ax}}
+  return _tg2(p)}}
+{const _sd=startDrag;startDrag=function(dg){_sd(dg);
+  if(dg.k==='grip')dg.tm=setTimeout(()=>{if(dragT===dg&&!dg.mv){dg.hold=true;gripMenu(dg)}},480);
+  if(dg.k==='tsz'){annDef(dg.a);dg.from=annSnap(dg.a);dg.h=dg.t.h}}}
+{const _md=moveDrag;moveDrag=function(p){const d=dragT;
+  if(d&&d.k==='grip'){if(d.hold)return;if(!d.mv&&Math.hypot(p.x-d.sx,p.y-d.sy)>10){d.mv=true;clearTimeout(d.tm)}if(d.mv){d.cur=snapAt(p.x,p.y);req()}return}
+  if(d&&d.k==='tsz'){const [wx]=s2w(p.x,p.y),k=Math.abs(wx-d.ax)/d.wl;if(k>0.05){d.nh=d.h*k;d.a.hh=d.nh;regen(d.a);d.t=d.a.objs.find(q=>q.s!==undefined)||d.t;req()}return}
+  _md(p)}}
+{const _ed=endDrag;endDrag=function(ok){const d=dragT;
+  if(d&&d.k==='grip'){dragT=null;clearTimeout(d.tm);if(!d.hold&&d.mv&&ok&&d.cur)gripApply(d.o,d.g,d.cur);req();return}
+  if(d&&d.k==='tsz'){dragT=null;const a=d.a;if(!ok||!d.nh){a.hh=d.from.hh;regen(a)}else{const to=annSnap(a);pushHist('edit',[],{adds:[],dels:[],anns:[{a,from:d.from,to}]})}selSet=a.objs.slice();renderPanel();req();return}
+  _ed(ok)}}
+{const _cd=cancelDrag;cancelDrag=function(){const d=dragT;if(d&&d.k==='grip'){clearTimeout(d.tm);dragT=null;req();return}if(d&&d.k==='tsz'){d.a.hh=d.from.hh;regen(d.a);dragT=null;req();return}_cd()}}
+{const _s5=setTool;setTool=function(t){if(t!=='gvm')GV.v=null;_s5(t)}}
+function txHandle(T){const t=T.objs&&T.objs.find(q=>q.s!==undefined);if(!t)return null;
+  const cx=document.createElement('canvas').getContext('2d');cx.font='100px '+fontCss(t.f||S.font);
+  let w=0;for(const l of String(t.s).split('\n'))w=Math.max(w,cx.measureText(l).width);const wl=Math.max(w/100*t.h*(t.xs||1),t.h*.5),ax=t.x,dir=t.ah==='right'?-1:t.ah==='center'?.5:1,
+    hx=t.ah==='center'?t.x+wl/2:t.x+dir*wl,[a,b]=w2s(hx,t.y+t.h*.9);return {a,b,wl,ax:t.ah==='center'?t.x:t.x,hx,wl2:wl}}
+{const _oe5=overlayExtra;overlayExtra=function(a,b,c){_oe5(a,b,c);
+  if(tool==='gvm'&&GV.v){const q=GV.v.g,[p,r]=w2s(q.x,q.y);g.save();g.strokeStyle='#ffd23f';g.lineWidth=3;g.beginPath();g.arc(p,r,13,0,7);g.stroke();g.restore()}
+  if(tool!=='sel'||XPC||S.mode==='view')return;
+  const T=selOne();
+  if(T&&T.kind==='text'&&T.objs&&T.objs[0]){const h=txHandle(T);if(h){g.save();g.fillStyle='#ffd23f';g.strokeStyle='#000';g.lineWidth=1.5;g.beginPath();g.arc(h.a,h.b,10,0,7);g.fill();g.stroke();g.fillStyle='#000';g.font='bold 12px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('⤡',h.a,h.b+1);g.restore()}}
+  if(selSet.length!==1)return;const o=selSet[0],gs=gripsOf(o);if(!gs.length)return;
+  g.save();
+  for(const q of gs){const [x,y]=w2s(q.x,q.y);if(q.k==='sm'){g.strokeStyle='#3ea6ff';g.fillStyle='rgba(11,13,16,.6)';g.lineWidth=1.5;g.beginPath();g.rect(x-4,y-4,8,8);g.fill();g.stroke()}
+    else{g.fillStyle='#3ea6ff';g.strokeStyle='#fff';g.lineWidth=1.5;g.beginPath();g.rect(x-6,y-6,12,12);g.fill();g.stroke()}}
+  const d=dragT;
+  if(d&&d.k==='grip'&&d.mv&&d.cur&&d.o===o){g.strokeStyle='#ffd23f';g.lineWidth=2;g.setLineDash([6,4]);
+    if(d.g.k[0]==='a'){const R=arc3(o,d.g.k,d.cur);if(R){const [cx,cy]=w2s(R.ux,R.uy);g.beginPath();g.arc(cx,cy,R.r*view.s,-R.st,-(R.st+R.sw),true);g.stroke()}}
+    else{const {W,closed}=plyData(o),V=W.map(v=>[v[0],v[1]]);if(d.g.k==='v')V[d.g.i]=[d.cur.x,d.cur.y];else V.splice(d.g.i+1,0,[d.cur.x,d.cur.y]);
+      g.beginPath();V.forEach((v,i)=>{const [x,y]=w2s(v[0],v[1]);i?g.lineTo(x,y):g.moveTo(x,y)});if(closed)g.closePath();g.stroke()}
+    const [x,y]=w2s(d.cur.x,d.cur.y);g.setLineDash([]);g.fillStyle='#ffd23f';g.beginPath();g.rect(x-7,y-7,14,14);g.fill()}
+  g.restore()}}
 
 buildTools();syncChips();loadFonts();$('ver').textContent='v'+APP_VER;applyHeaderIcons();showWelcome();
 (async()=>{try{const k=localStorage.getItem('mv_resume');if(k){localStorage.removeItem('mv_resume');await loadSaved(k,'r:');isDirty=true;setDirtyUI()}}catch(_){}refreshSaved();showNews()})();
