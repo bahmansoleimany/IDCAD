@@ -227,6 +227,18 @@ body.hasSv #brand{width:76px;height:76px;border-radius:18px}
 .svr .x{flex:0 0 40px;padding:0}
 #sheetBox .lr .nm,#sheetBox .fl label{white-space:normal;overflow:visible;text-overflow:clip;direction:rtl;text-align:right;line-height:1.5;font-size:13px}
 #sheetBox .fl select{max-width:56%;min-width:0}
+
+#panel .btns.one{display:flex;flex-wrap:nowrap;gap:6px}#panel .btns.one button{flex:1 1 0;min-width:0;padding:8px 2px}
+#prog{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center}
+#prog .pbox{background:#1b1f27;border:1px solid #2b3240;border-radius:16px;padding:18px 20px;width:min(86vw,340px);text-align:center}
+#prog .pt{font-weight:700;margin-bottom:12px}#prog .pbar{height:10px;border-radius:6px;background:#2b3240;overflow:hidden}
+#prog .pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3ea6ff,#33c27f);transition:width .2s}
+#prog .pp{margin-top:10px;color:#9aa4b2;font-size:13px}
+.svr{background:var(--card,#1b1f27);border:1px solid var(--bd,#2b3240);border-radius:12px;align-items:stretch;gap:0}
+.svr button{background:none;border:0;border-radius:0;color:inherit}
+.svr .ld{flex:1;min-width:0;display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:right;padding:10px 12px}
+.svr .ib{flex:0 0 40px;padding:0;display:flex;align-items:center;justify-content:center;border-right:1px solid var(--bd,#2b3240);color:#9aa4b2}.svr .ib svg{width:19px;height:19px}
+.gbox{border:1px solid #2b3240;border-radius:12px;padding:8px;margin:8px 0}
 </style>
 </head>
 <body>
@@ -378,7 +390,7 @@ function parseDXF(text){
     if(!str.trim())return;
     const p=tr(M2,x,y),sc=Math.sqrt(Math.abs(M2[0]*M2[3]-M2[1]*M2[2]))||1;
     if(!(isFinite(p[0])&&isFinite(p[1])))return;
-    const tx={x:p[0],y:p[1],h:h*sc,rot:rot+Math.atan2(M2[1],M2[0]),s:str,col:sty.col,L:sty.L,ah,av,z:gf(it,30,0)+ctx.z};{const sf=STYF[(gs(it,7)||'').trim().toLowerCase()];if(sf)tx.shx=sf}texts.push(tx);sty.L.count++;{const tn=mt?'MTEXT':'TEXT';counts[tn]=(counts[tn]||0)+1}
+    const tx={x:p[0],y:p[1],h:h*sc,rot:rot+Math.atan2(M2[1],M2[0]),s:str,col:sty.col,L:sty.L,ah,av,z:gf(it,30,0)+ctx.z,gfl:(mt?0:gf(it,71,0)),xw:(mt?1:gf(it,41,1))};{const sf=STYF[(gs(it,7)||'').trim().toLowerCase()];if(sf)tx.shx=sf}texts.push(tx);sty.L.count++;{const tn=mt?'MTEXT':'TEXT';counts[tn]=(counts[tn]||0)+1}
     const q=tr(M2,ix,iy);addSnap(sty,q[0],q[1],gf(it,30,0)+ctx.z,'i',tx);}
   function doInsert(it,ctx,sty,isDim){
     const blk=blocks[(gs(it,2)||'').trim()];if(!blk||ctx.depth>8)return;
@@ -483,7 +495,7 @@ const $=id=>document.getElementById(id);
 const cv=$('cv');let g=cv.getContext('2d');
 let W=0,H=0,dpr=1,DB=null,fileName='—';
 const view={cx:0,cy:0,s:1};
-const APP_VER='2.0.0';
+const APP_VER='2.1.0';
 const S={dec:3,snap:true,snapE:true,snapM:true,snapC:true,dark:true,ortho:false,lw:false,font:'naz',lat:'sans',ptxt:'normal',minTxt:0,mode:'edit',dlm:'auto',dom:'auto',pmin:false,idq:true,cbg:true,lps:'m',lpz:6,snapPt:true,snapP:true,snapX:true,snapQ:true,snapN:false,cint:1,showDef:false,showPts:true,txm:'fixed',txf:11,rep:false,ask:true,dcol:0xffa500,imm:true,auto:true,autoSec:30};
 const FONTS={naz:'نازنین',nazb:'نازنین پررنگ',titr:'تیتر',lotus:'لوتوس',zar:'زر',yagut:'یاقوت',mitra:'میترا',traffic:'ترافیک',calibri:'کالیبری (لاتین)',sys:'فونت سیستم'};
 const LATS={sans:'بدون سر (ساده)',serif:'سریف (کتابی)',mono:'هم‌عرض',cur:'دست‌نویس',cal:'کالیبری'};const LATF={cal:"'F_calibri',Calibri,Carlito,Tahoma,sans-serif",sans:"Tahoma,'DejaVu Sans',Arial,sans-serif",serif:"Georgia,'Times New Roman','DejaVu Serif',serif",mono:"Menlo,Consolas,'Courier New',monospace",cur:"'Snell Roundhand','Comic Sans MS',cursive"};
@@ -787,7 +799,7 @@ function onTap(x,y){
   if(tool==='sel'){
     if(S.ask){const c=pickMany(x,y);if(c.length>1){askPick(c,o=>{const L=expandAnn([o]);selSet=selSet.includes(o)?selSet.filter(q=>!L.includes(q)):selSet.concat(L.filter(q=>!selSet.includes(q)));renderPanel();req()});return}}
     const o=pickEntity(x,y);
-    if(!o)selSet=[];else{const L=expandAnn([o]);selSet=selSet.includes(o)?selSet.filter(q=>!L.includes(q)):selSet.concat(L.filter(q=>!selSet.includes(q)))}}
+    if(!o){selSet=[];sel=null}else{const L=expandAnn([o]);selSet=selSet.includes(o)?selSet.filter(q=>!L.includes(q)):selSet.concat(L.filter(q=>!selSet.includes(q)))}}
   else if(EDT[tool]){edTap(x,y);return}
   else if(NEWT[tool]&&NEWT[tool].tap){NEWT[tool].tap(x,y);return}
   else if(tool==='prop'){sel=pickEntity(x,y);selSeg=pickSeg}
@@ -986,7 +998,7 @@ const byId=(L,id)=>L.find(x=>x.id===id)||L[0];
 const tsById=id=>byId(TS,id),dsById=id=>byId(DSL,id),csById=id=>byId(CSL,id);
 const dsCur=()=>DSL[dsi]||DSL[0],csCur=()=>CSL[csi]||CSL[0],tsCur=()=>TS[tsi]||TS[0];
 const uid=()=>'s'+Math.random().toString(36).slice(2,8);
-const NEWS=['صفحه‌ی ورود: ده نقشه‌ی آخر به‌صورت فهرست زیر هم با نام کامل','زبانه‌ها با نام؛ با باز شدن یک زبانه نوار کوچک می‌شود و بعد از پایان یا لغو دستور برمی‌گردد','پیام کلیدها به شکل کپسول متحرک','دستگیره‌های آبی روی خط، پلی‌لاین و کمان؛ نگه‌داشتن: افزودن، حذف و جابه‌جایی رأس؛ تغییر شعاع کمان با دستگیره‌ی وسط','دکمه‌ی «ویژگی‌ها» در پنل پایین برای هر شیء انتخاب‌شده','علامت مرکز دایره و کمان با اندازه‌ی قابل تغییر','کادر و پس‌زمینه‌ی متن؛ تغییر اندازه‌ی متن با دستگیره','ارتفاع نقطه و پروفیل طولی از خط‌ها، منحنی‌ها و نقطه‌های دارای ارتفاع؛ درج پروفیل روی نقشه','وارد کردن نقطه از فایل متنی با سبک برچسب (شماره، ارتفاع، توضیح)','مکان من روی نقشه (UTM) و پیاده‌سازی تا نقطه‌ی هدف','ویرایش پلی‌لاین: الحاق، بستن، افزودن، حذف و جابه‌جایی رأس','قرینه، آرایه (مستطیلی و قطبی)، کشش و تطبیق ویژگی','دایمنشن شعاع، قطر و زاویه؛ انتخاب سریع و مجموع طول','چرخش و مقیاس با اهرم زنده و پیش‌نمایش؛ انتخاب داخل خود دستور','متن آزاد با کادر و صفحه‌کلید (فارسی و English)؛ نوشته‌های کاتب با فونت خطی درست خوانده می‌شوند','دکمه‌های پنل با نماد؛ کرکره‌ی کلیدهای اسنپ و عمود در گوشه‌ی بالا-چپ؛ ویژگی‌ها بی‌نیاز از تأیید','اصلاح منفجر کردن کمان، اکستند تا ضلع خود پلی‌لاین و نوار پایین صفحه']
+const NEWS=['متن کاتب (خط کاتب) با کدگشایی درست و جهت درست نمایش داده می‌شود','لمس جای خالی انتخاب را برمی‌دارد؛ همه‌ی دکمه‌های پنل انتخاب در یک ردیف هم‌اندازه','نوار پیشرفت هنگام ذخیره؛ ارسال یا ذخیره‌ی نقشه از فهرست صفحه‌ی ورود','گروه‌بندی نقاط با نام، سبک نقطه و سبک مختصات؛ خروجی متنی گروه','درج نقاط حافظه روی نقشه، جدول با پیشوند و پسوند شماره','صفحه‌ی ورود: ده نقشه‌ی آخر به‌صورت فهرست زیر هم با نام کامل','زبانه‌ها با نام؛ با باز شدن یک زبانه نوار کوچک می‌شود و بعد از پایان یا لغو دستور برمی‌گردد','پیام کلیدها به شکل کپسول متحرک','دستگیره‌های آبی روی خط، پلی‌لاین و کمان؛ نگه‌داشتن: افزودن، حذف و جابه‌جایی رأس؛ تغییر شعاع کمان با دستگیره‌ی وسط','دکمه‌ی «ویژگی‌ها» در پنل پایین برای هر شیء انتخاب‌شده','علامت مرکز دایره و کمان با اندازه‌ی قابل تغییر','کادر و پس‌زمینه‌ی متن؛ تغییر اندازه‌ی متن با دستگیره','ارتفاع نقطه و پروفیل طولی از خط‌ها، منحنی‌ها و نقطه‌های دارای ارتفاع؛ درج پروفیل روی نقشه','وارد کردن نقطه از فایل متنی با سبک برچسب (شماره، ارتفاع، توضیح)','مکان من روی نقشه (UTM) و پیاده‌سازی تا نقطه‌ی هدف','ویرایش پلی‌لاین: الحاق، بستن، افزودن، حذف و جابه‌جایی رأس','قرینه، آرایه (مستطیلی و قطبی)، کشش و تطبیق ویژگی','دایمنشن شعاع، قطر و زاویه؛ انتخاب سریع و مجموع طول','چرخش و مقیاس با اهرم زنده و پیش‌نمایش؛ انتخاب داخل خود دستور','متن آزاد با کادر و صفحه‌کلید (فارسی و English)؛ نوشته‌های کاتب با فونت خطی درست خوانده می‌شوند','دکمه‌های پنل با نماد؛ کرکره‌ی کلیدهای اسنپ و عمود در گوشه‌ی بالا-چپ؛ ویژگی‌ها بی‌نیاز از تأیید','اصلاح منفجر کردن کمان، اکستند تا ضلع خود پلی‌لاین و نوار پایین صفحه']
 
 /* ---- متن ---- */
 function paintText(t,s,sx,sy,col,halo){
@@ -1200,6 +1212,7 @@ function coordGeo(a){
   const cs=csById(a.cs),ts=tsById(cs.ts),h=csH(a),p=a.pt,z=p.z||0,str=fillTpl(cs,p,a.n),polys=[],txts=[];
   const cc=k=>cs.cAll?(cs.cMono!=null?cs.cMono:0xffa500):(cs['c_'+k]!=null?cs['c_'+k]:0xffa500),runs=tplRuns(cs,p,a.n,cc),fr=cs.frame?{col:cc('f'),shape:cs.fshape||'rect'}:null,LC=cc('l');
   if(cs.pt)polys.push({f:[p.x,p.y],closed:false,type:'POINT',z:[z],sn:[[p.x,p.y,z,'n']],col:LC});
+  if(a.pm&&a.pm.k&&a.pm.k!=='none')pmPolys(a,p,h,z,LC,polys);
   if(cs.leader==='none'||!a.tp){txts.push({x:p.x+h*.3,y:p.y+h*.3,z,h,s:str,rot:0,ah:'left',av:'alphabetic',f:ts.font,xs:ts.xs,runs,frame:fr})}
   else{
     const T=a.tp,sg=T.x>=p.x?1:-1,E={x:T.x-sg*h*.3,y:T.y},A=h*(cs.ar>0?cs.ar:1),dx=E.x-p.x,dy=E.y-p.y,L=Math.hypot(dx,dy)||1;
@@ -2537,11 +2550,11 @@ function propApply(){
       const J=Object.assign({},I);delete J.mine;np=mkLike(like,P.slice(),o.closed,I.type,J,o._sn?o._sn.map(q=>q.slice()):[]);if(!np)return}
   }
   if(!np)return;
-  applyEdit([o],[np],'ویرایش شد');sel=np;selSeg=0;renderPanel();req()}
+  applyEdit([o],[np],'ویرایش شد');sel=np;selSet=[np];selSeg=0;renderPanel();req()}
 
 /* ===== جدول مختصات ===== */
 const TBL={h:0,hdr:true};
-function tableRows(){const r=[];if(TBL.hdr)r.push(['شماره','X','Y','Z']);log.forEach((q,i)=>r.push([String(i+1),f(q.x),f(q.y),f(q.z||0)]));return r}
+function tableRows(){const r=[];if(TBL.hdr)r.push(['شماره','X','Y','Z']);log.forEach((q,i)=>r.push([(TBL.pre||'')+(i+1)+(TBL.suf||''),f(q.x),f(q.y),f(q.z||0)]));return r}
 function tableGeo(a){
   const h=a.h0,rh=h*2,rows=a.rows,nc=4,cw=[];
   for(let c=0;c<nc;c++){let m=1;for(const r of rows)m=Math.max(m,String(r[c]).length);cw.push(Math.max(m*h*.62+h*1.2,h*3))}
@@ -3107,10 +3120,12 @@ MEAS.cen=1;MEAS.gvm=1;PMIN.add('cen');PMIN.add('gvm');
 refreshSaved=async function(){
   const B=$('saved');if(!B)return;let ms=[];try{ms=await idb.metas()}catch(_){}
   ms.sort((a,b)=>b.t-a.t);ms=ms.slice(0,10);document.body.classList.toggle('hasSv',!!ms.length);
-  B.innerHTML=ms.length?'<div class="svh">نقشه‌های اخیر</div><div class="svl">'+ms.map((m,i)=>`<div class="svr"><button class="ld" data-ld="${i}"><b>${esc(m.name)}</b><small>${new Date(m.t).toLocaleDateString('fa-IR')}</small></button><button class="x" data-rm="${i}" title="حذف">✕</button></div>`).join('')+'</div>':'';
-  B.onclick=async e=>{const b=e.target.closest('button');if(!b)return;
-    if(b.dataset.ld!==undefined){try{await loadSaved(ms[+b.dataset.ld].id||ms[+b.dataset.ld].name)}catch(err){msg('خطا',String(err&&err.message||err))}}
-    else if(b.dataset.rm!==undefined){const kk=ms[+b.dataset.rm].id||ms[+b.dataset.rm].name;await idb.del('p:'+kk);await idb.del('m:'+kk);refreshSaved()}}};
+  const SH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg>';
+  B.innerHTML=ms.length?'<div class="svh">نقشه‌های اخیر</div><div class="svl">'+ms.map((m,i)=>`<div class="svr"><button class="ld" data-ld="${i}"><b>${esc(m.name)}</b><small>${new Date(m.t).toLocaleDateString('fa-IR')}</small></button><button class="ib" data-sh="${i}" title="ارسال یا ذخیره">${SH}</button><button class="ib" data-rm="${i}" title="حذف">✕</button></div>`).join('')+'</div>':'';
+  B.onclick=async e=>{const b=e.target.closest('button');if(!b)return;const key=i=>ms[+i].id||ms[+i].name;
+    if(b.dataset.ld!==undefined){try{await loadSaved(key(b.dataset.ld))}catch(err){msg('خطا',String(err&&err.message||err))}}
+    else if(b.dataset.sh!==undefined){shareSaved(key(b.dataset.sh),ms[+b.dataset.sh].name)}
+    else if(b.dataset.rm!==undefined){const kk=key(b.dataset.rm);await idb.del('p:'+kk);await idb.del('m:'+kk);refreshSaved()}}};
 refreshSaved();
 {const _di=devInfo;devInfo=function(){let s=_di();try{s+=' · app='+Math.round($('app').getBoundingClientRect().height)+' · cls='+(document.body.className||'-')+' · tool='+tool}catch(_){}return s}}
 
@@ -3230,6 +3245,148 @@ function txHandle(T){const t=T.objs&&T.objs.find(q=>q.s!==undefined);if(!t)retur
       g.beginPath();V.forEach((v,i)=>{const [x,y]=w2s(v[0],v[1]);i?g.lineTo(x,y):g.moveTo(x,y)});if(closed)g.closePath();g.stroke()}
     const [x,y]=w2s(d.cur.x,d.cur.y);g.setLineDash([]);g.fillStyle='#ffd23f';g.beginPath();g.rect(x-7,y-7,14,14);g.fill()}
   g.restore()}}
+
+/* ---- کاتب: کدهای ویندوز-۱۲۵۶، جهت و وارونگی مطابق اتوکد ---- */
+const _CP1256=(()=>{const m={};try{const td=new TextDecoder('windows-1256');for(let b=0x80;b<=0xff;b++){const ch=td.decode(new Uint8Array([b]));if(!(ch in m))m[ch]=b}}catch(_){}return m})();
+shxLayout=function(F,str){
+  let r=F.lay.get(str);if(r)return r;
+  const strokes=[],st={x:0,y:0,sc:1/F.above,down:false,cur:null,stack:[]};
+  for(const ch of str){const c=ch.charCodeAt(0),code=c<256?c:(_CP1252[ch]||_CP1256[ch]||63);
+    if(!F.glyphs.has(code)){st.x+=.5;continue}
+    st.down=false;st.cur=null;st.sc=1/F.above;st.stack=[];shxRun(F,code,st,strokes,0)}
+  r={s:strokes,w:st.x};if(F.lay.size>3000)F.lay.clear();F.lay.set(str,r);return r};
+paintShx=function(t,s,sx,sy,col){
+  const F=shxFont(t.shx);if(!F)return false;
+  const str0=String(t.s);if(/[ﭐ-﻿]/.test(str0))return false;
+  const px=t.h*s,lines=str0.split('\n'),n=lines.length,lh=px*1.5,fy=(t.gfl&4)?-1:1,fx=(t.gfl&2)?-1:1;
+  g.save();g.translate(sx,sy);g.rotate(-t.rot);const xx=(t.xs&&t.xs!==1?t.xs:1)*(t.xw>0&&t.xw!==1?t.xw:1)*fx;if(xx!==1)g.scale(xx,1);
+  g.strokeStyle=col;g.lineWidth=Math.max(1,px*.07);g.lineCap='round';g.lineJoin='round';
+  const top=t.av==='top'?px:t.av==='middle'?px/2:0;
+  let off=t.av==='middle'?-(n-1)*lh/2:t.av==='bottom'?-(n-1)*lh:0;
+  g.beginPath();
+  for(let k=0;k<n;k++){const L=shxLayout(F,lines[k]),w=L.w*px,x0=t.ah==='center'?-w/2:t.ah==='right'?-w:0,by=off+top+k*lh;
+    for(const q of L.s){for(let j=0;j<q.length;j+=2){const X=x0+q[j]*px,Y=by-fy*q[j+1]*px;j?g.lineTo(X,Y):g.moveTo(X,Y)}}}
+  g.stroke();g.restore();return true};
+
+/* ---- نوار پیشرفت ---- */
+function progShow(t){let d=$('prog');if(!d){d=document.createElement('div');d.id='prog';d.innerHTML='<div class="pbox"><div class="pt"></div><div class="pbar"><i></i></div><div class="pp"></div></div>';document.body.appendChild(d)}d.style.display='flex';d.querySelector('.pt').textContent=t;progSet(0)}
+function progSet(f,txt){const d=$('prog');if(!d)return;d.querySelector('.pbar i').style.width=Math.round(f*100)+'%';d.querySelector('.pp').textContent=(txt?txt+' · ':'')+Math.round(f*100)+'٪'}
+function progHide(){const d=$('prog');if(d)d.style.display='none'}
+const tick=()=>new Promise(r=>setTimeout(r,16));
+{const _ig=idb.get.bind(idb),_id=idb.del.bind(idb);
+ idb.get=async function(k){const r=await _ig(k);if(r&&r.nch&&typeof k==='string'&&k.startsWith('p:')){const a=[];for(let i=0;i<r.nch;i++)a.push(await _ig('pc:'+r.id+':'+i));r.text=a.join('')}return r};
+ idb.del=async function(k){if(typeof k==='string'&&k.startsWith('p:')){try{const r=await _ig(k);if(r&&r.nch)for(let i=0;i<r.nch;i++)await _id('pc:'+r.id+':'+i)}catch(_){}}return _id(k)}}
+saveProject=async function(manual){
+  if(!DB||!DB.srcText){if(manual)flash('این نمونه ذخیره نمی‌شود');return}
+  const rec=projRec(),len=rec.text.length,big=manual&&len>3e6;
+  if(manual){progShow('در حال ذخیره‌ی نقشه…');await tick()}
+  try{
+    if(big){const text=rec.text,CH=3e6,n=Math.ceil(text.length/CH);
+      for(let i=0;i<n;i++){await idb.put('pc:'+rec.id+':'+i,text.slice(i*CH,(i+1)*CH));progSet((i+1)/(n+1),'بخش '+(i+1)+' از '+n)}
+      rec.text='';rec.nch=n}
+    else if(manual)progSet(.5,'نوشتن');
+    await idb.put('p:'+rec.id,rec);await idb.put('m:'+rec.id,{id:rec.id,name:rec.name,t:rec.t,kb:Math.round(len/1024)});
+    if(DB.legacyKey&&DB.legacyKey!==rec.id){try{await idb.del('p:'+DB.legacyKey);await idb.del('m:'+DB.legacyKey)}catch(_){}DB.legacyKey=null}
+    try{localStorage.removeItem('mv_crash')}catch(_){}
+  }finally{if(manual){progSet(1);setTimeout(progHide,400)}}
+  isDirty=false;setDirtyUI();if(manual)flash('ذخیره شد','on');refreshSaved()};
+async function shareSaved(id,name){
+  const base=String(name).replace(/\.[^.]+$/,'');progShow('آماده‌سازی فایل برای ارسال…');await tick();
+  let txt,fn;try{const rec=await idb.get('p:'+id);if(!rec)throw new Error('فایل ذخیره‌شده پیدا نشد');
+    const plain=!(rec.delP&&rec.delP.length)&&!(rec.delT&&rec.delT.length)&&!(rec.user&&rec.user.length)&&!(rec.anns&&rec.anns.length);
+    if(plain){txt=rec.text;fn=base+'.dxf'}else{progSet(.3,'باز کردن نقشه');await loadSaved(id);await tick();progSet(.7,'ساخت DXF');await tick();txt=buildDXF(false);fn=base+'-edit.dxf'}
+  }catch(e){progHide();return msg('خطا',String(e&&e.message||e))}
+  progSet(1);setTimeout(progHide,300);
+  openSheet(`<h3>ارسال نقشه</h3><div class="sn">${esc(fn)} آماده است (${Math.round(txt.length/1024)} کیلوبایت). با دکمه‌ی زیر می‌توانید آن را در فایل‌ها ذخیره، در تلگرام بفرستید یا در برنامه‌ی دیگری باز کنید.</div><div class="btns"><button class="pri" id="shGo">ارسال یا ذخیره</button></div>`);
+  $('shGo').onclick=()=>saveText(fn,txt)}
+
+/* ---- لغو انتخاب و انتخاب پس از ویرایش ---- */
+{const _ae=applyEdit;applyEdit=function(d,a,m){const keep=tool==='sel'&&!XPC&&selSet.length===1&&d.length===1&&a.length===1&&selSet[0]===d[0];_ae(d,a,m);if(keep){selSet=[a[0]];sel=a[0];renderPanel();req()}}}
+
+/* ---- ردیف یکسان دکمه‌های انتخاب ---- */
+Object.assign(ICONS,{i_copy:'<rect x="8" y="8" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>',i_info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>'});
+Object.assign(BI,{copy:'i_copy','ed:v20prop':'i_info'});
+{const _sp4=selPanel;selPanel=function(){let h=_sp4();const re=/<div class="btns">([\s\S]*?)<\/div>/g,parts=[];let m;while((m=re.exec(h)))parts.push(m[1]);
+  if(parts.length<2)return h;let first=true;h=h.replace(re,()=>{if(first){first=false;return '<div class="btns one">'+parts.join('')+'</div>'}return ''});return h}}
+
+/* ---- گروه نقاط ---- */
+ANK.push('cs','pm','grp','n');
+const PMK={none:'بدون نشانه',plus:'+  بعلاوه',cross:'✕  ضربدر',circle:'○  دایره',circplus:'⊕  دایره و بعلاوه'};
+function pmPolys(a,p,h,z,col,polys){const pm=a.pm,r=h*(pm.sz>0?pm.sz:.6),c=pm.col!=null?pm.col:col,k=pm.k,ln=(x1,y1,x2,y2)=>polys.push({f:[x1,y1,x2,y2],closed:false,type:'LINE',z:[z,z],sn:[],col:c});
+  if(k==='plus'||k==='circplus'){ln(p.x-r,p.y,p.x+r,p.y);ln(p.x,p.y-r,p.x,p.y+r)}
+  if(k==='cross'){ln(p.x-r,p.y-r,p.x+r,p.y+r);ln(p.x-r,p.y+r,p.x+r,p.y-r)}
+  if(k==='circle'||k==='circplus'){const f=[],zz=[];for(let i=0;i<24;i++){const t=i*Math.PI/12;f.push(p.x+r*Math.cos(t),p.y+r*Math.sin(t));zz.push(z)}polys.push({f,closed:true,type:'LWPOLYLINE',z:zz,sn:[],col:c})}}
+function grpUI(defs){const cso={};CSL.forEach(c=>cso[c.id]=c.name);
+  return defs.map((d,i)=>`<div class="gbox"><div class="fl"><label>نام گروه</label><input type="text" id="gn${i}" value="${esc(d.name)}" ${d.fixed?'disabled':''}></div>
+   <div class="fl"><label>سبک مختصات</label><select id="gc${i}">${opts(cso,d.cs)}</select></div>
+   <div class="fl"><label>سبک نقطه</label><select id="gp${i}">${opts(PMK,d.pm)}</select><label>اندازه</label><input type="number" id="gz${i}" step="any" min="0" style="width:70px" value="${d.sz}"></div>${d.cnt!=null?`<div class="sn">${d.cnt} نقطه</div>`:''}</div>`).join('')}
+function grpRead(defs){defs.forEach((d,i)=>{if(!d.fixed&&$('gn'+i))d.name=$('gn'+i).value.trim();d.cs=$('gc'+i).value;d.pm=$('gp'+i).value;d.sz=parseFloat($('gz'+i).value)>0?parseFloat($('gz'+i).value):.6})}
+function ptsToText(list,fmt){return list.map(q=>[...fmt].map(c=>c==='P'?q.n:c==='N'?f(q.y):c==='E'?f(q.x):c==='Z'?f(q.z||0):(q.d||'')).join(',')).join('\n')+'\n'}
+function groupsOf(){const m=new Map();for(const a of DB.anns){if(a.kind!=='coord'||a.del)continue;const k=a.grp||'';if(!m.has(k))m.set(k,[]);m.get(k).push(a)}return m}
+function openGroups(){
+  if(!DB)return;const G=groupsOf();if(!G.size)return msg('گروه نقاط','هنوز نقطه‌ای با برچسب مختصات روی نقشه نیست.');
+  const keys=[...G.keys()],st0=ensureImpStyle();
+  const defs=keys.map(k=>{const a=G.get(k)[0];return {name:k||'بدون گروه',fixed:!k,cs:a.cs||st0.id,pm:(a.pm&&a.pm.k)||'none',sz:(a.pm&&a.pm.sz)||.6,cnt:G.get(k).length}});
+  const fm={PNEZD:'شماره، شمال، شرق، ارتفاع، توضیح',PENZD:'شماره، شرق، شمال، ارتفاع، توضیح',PNEZ:'شماره، شمال، شرق، ارتفاع',PENZ:'شماره، شرق، شمال، ارتفاع'};
+  openSheet(`<h3>گروه نقاط</h3><div class="sn">برای هر گروه می‌توانید نام، سبک مختصات و سبک نقطه را عوض کنید، یا نقاطش را در فایل متنی ذخیره و ارسال کنید.</div>
+   <div class="btns"><button id="gAuto">گروه‌بندی خودکار بر پایه‌ی توضیح نقطه</button></div>${grpUI(defs)}
+   <div class="fl"><label>قالب فایل متنی</label><select id="gFmt">${opts(fm,'PNEZD')}</select></div>
+   <div class="btns" id="gAct">${defs.map((d,i)=>`<button data-gx="${i}">خروجی متنی: ${esc(d.name)}</button>`).join('')}</div>
+   <div class="btns"><button class="pri" id="gApply">اعمال تغییرها</button></div>`);
+  $('gAuto').onclick=()=>{const anns=[];for(const a of G.get('')||[]){const d=a.pt&&a.pt.d&&String(a.pt.d).trim();if(d){annDef2(a);const from=annSnap(a);a.grp=d;anns.push({a,from,to:annSnap(a)})}}
+    if(!anns.length)return flash('نقطه‌ای با توضیح بدون گروه نیست');pushHist('edit',[],{adds:[],dels:[],anns});$('sheet').style.display='none';flash(anns.length+' نقطه گروه‌بندی شد');openGroups()};
+  $('gApply').onclick=()=>{grpRead(defs);const anns=[];
+    defs.forEach((d,i)=>{for(const a of G.get(keys[i])){annDef2(a);const from=annSnap(a);a.grp=d.fixed?'':d.name;a.cs=d.cs;a.pm={k:d.pm,sz:d.sz};a.h0=a.h0;regen(a);anns.push({a,from,to:annSnap(a)})}});
+    pushHist('edit',[],{adds:[],dels:[],anns});$('sheet').style.display='none';flash('گروه‌ها به‌روز شد','on');req()};
+  $('gAct').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.gx,fmt=$('gFmt').value;
+    const list=G.get(keys[i]).map(a=>({n:a.n!=null?String(a.n):'',x:a.pt.x,y:a.pt.y,z:a.pt.z||0,d:a.pt.d||''}));
+    saveText((String(defs[i].name).replace(/[\\/:*?"<>|]/g,'_')||'points')+'.txt',ptsToText(list,fmt))}}
+function annDef2(a){if(a.pm===undefined)a.pm={k:'none',sz:.6};if(a.grp===undefined)a.grp=''}
+Object.assign(ICONS,{pgrp:'<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><circle cx="17" cy="17" r="3.5"/>'});
+{const ig=GROUPS.find(x=>x.id==='ins');if(ig&&!ig.items.some(i=>i[0]==='pgrp'))ig.items.push(['pgrp','▦','گروه نقاط']);TN.pgrp='گروه نقاط';MEAS.pgrp=1}
+{const _s6=setTool;setTool=function(t){if(t==='pgrp'){if(!DB)return;_s6('pan');if(S.mode==='view')return flash('در حالت خواندنی ممکن نیست');openGroups();return}_s6(t)}}
+
+/* وارد کردن نقطه با گروه‌بندی */
+openImport=function(){
+  const st=ensureImpStyle();IMP.cs=IMP.cs||st.id;
+  const fm={PNEZD:'شماره، شمال (Y)، شرق (X)، ارتفاع، توضیح',PENZD:'شماره، شرق (X)، شمال (Y)، ارتفاع، توضیح',PNEZ:'شماره، شمال، شرق، ارتفاع',PENZ:'شماره، شرق، شمال، ارتفاع',NEZD:'شمال، شرق، ارتفاع، توضیح',ENZD:'شرق، شمال، ارتفاع، توضیح',NEZ:'شمال، شرق، ارتفاع',ENZ:'شرق، شمال، ارتفاع',EN:'شرق، شمال (بدون ارتفاع)'};
+  openSheet(`<h3>وارد کردن نقطه از فایل متنی</h3><div class="sn">فایل txt، csv، xyz، pts یا dat با جداکننده‌ی کاما، فاصله، تب یا نقطه‌ویرگول؛ هر سطر یک نقطه</div>
+   <div class="fl"><label>ترتیب ستون‌ها</label><select id="imF">${opts(fm,IMP.fmt)}</select></div>
+   <div class="fl"><input type="file" id="imFile" accept=".txt,.csv,.xyz,.pts,.dat,text/*"></div><div class="sn" id="imInfo"></div>
+   <div class="fl"><label>گروه‌بندی</label><select id="imG">${opts({one:'همه در یک گروه',desc:'هر توضیح یک گروه'},'one')}</select></div>
+   <div class="fl"><label>پیشوند شماره</label><input id="imPre" dir="ltr" style="width:80px"><label>پسوند</label><input id="imSuf" dir="ltr" style="width:80px"></div>
+   <div id="imGrp"></div><div class="btns"><button class="pri" id="imGo" disabled>وارد کردن</button></div>`);
+  let data=null,defs=[];
+  const mk=()=>{if(!data)return;const mode=$('imG').value,pm0='none';
+    if(mode==='one')defs=[{name:'گروه ۱',cs:IMP.cs,pm:pm0,sz:.6,cnt:data.length,key:null}];
+    else{const mm=new Map();data.forEach(q=>{const k=(q.d||'').trim();mm.set(k,(mm.get(k)||0)+1)});defs=[...mm].map(([k,c])=>({name:k||'بدون توضیح',cs:IMP.cs,pm:pm0,sz:.6,cnt:c,key:k}))}
+    $('imGrp').innerHTML=grpUI(defs)};
+  const rd=async()=>{const f0=$('imFile').files[0];if(!f0)return;const t=await f0.text();IMP.fmt=$('imF').value;const r=parsePoints(t,IMP.fmt);data=r.out;
+    $('imInfo').textContent=data.length+' نقطه خوانده شد'+(r.bad?' · '+r.bad+' سطر نادیده گرفته شد':'')+(data.length?` · نمونه: ${data[0].n} ${data[0].x} ${data[0].y} ${data[0].z}`:'');$('imGo').disabled=!data.length;mk()};
+  $('imFile').onchange=rd;$('imF').onchange=rd;$('imG').onchange=()=>{if(defs.length)grpRead(defs);mk()};
+  $('imGo').onclick=()=>{grpRead(defs);const pre=$('imPre').value,suf=$('imSuf').value,anns=[],h0=mapH();
+    for(const q of data){const d=defs.length===1&&defs[0].key===null?defs[0]:defs.find(x=>x.key===(q.d||'').trim())||defs[0],cs=csById(d.cs);
+      const a=newAnn('coord',{pt:{x:q.x,y:q.y,z:q.z,d:q.d},cs:cs.id,n:pre+q.n+suf,h0,grp:d.name,pm:{k:d.pm,sz:d.sz}});if(cs.leader!=='none')a.tp=defTp(a.pt,csH(a));matAnn(a);anns.push(a)}
+    IMP.cs=defs[0].cs;pushHist('add',anns);$('sheet').style.display='none';flash(anns.length+' نقطه در '+defs.length+' گروه وارد شد','on');
+    const xs=data.map(q=>q.x),ys=data.map(q=>q.y);view.cx=(Math.min(...xs)+Math.max(...xs))/2;view.cy=(Math.min(...ys)+Math.max(...ys))/2;
+    const w=Math.max(...xs)-Math.min(...xs),hh=Math.max(...ys)-Math.min(...ys),ext=Math.max(w,hh,1e-6);view.s=Math.min(W,H)*.8/ext;renderPanel();req()}};
+
+/* حافظه‌ی نقاط: درج گروهی و جدول */
+{const _rp=renderPanel;renderPanel=function(){_rp();if(tool==='id'&&log.length&&DB&&S.mode!=='view'){const P=$('panel');if(P&&!P.querySelector('.idx'))P.insertAdjacentHTML('beforeend','<div class="btns idx"><button data-a="ed:v20idgrp">🧭 درج همه روی نقشه (گروه)</button><button data-a="ed:v20idtbl">▦ جدول</button></div>')}}}
+NACT.v20idtbl=()=>{setTool('tbl')};
+NACT.v20idgrp=()=>{
+  const st=ensureImpStyle(),defs=[{name:'نقاط برداشت',cs:IMP.cs||st.id,pm:'plus',sz:.6,cnt:log.length}];
+  openSheet(`<h3>درج نقاط حافظه روی نقشه</h3><div class="sn">${log.length} نقطه‌ی ثبت‌شده به‌صورت برچسب مختصات در یک گروه درج می‌شوند.</div>${grpUI(defs)}
+   <div class="fl"><label>پیشوند شماره</label><input id="idPre" dir="ltr" style="width:80px"><label>پسوند</label><input id="idSuf" dir="ltr" style="width:80px"></div>
+   <div class="btns"><button class="pri" id="idGo">درج</button></div>`);
+  $('idGo').onclick=()=>{grpRead(defs);const d=defs[0],pre=$('idPre').value,suf=$('idSuf').value,cs=csById(d.cs),h0=mapH(),anns=[];
+    log.forEach((q,i)=>{const a=newAnn('coord',{pt:{x:q.x,y:q.y,z:q.z||0,d:''},cs:cs.id,n:pre+(i+1)+suf,h0,grp:d.name,pm:{k:d.pm,sz:d.sz}});if(cs.leader!=='none')a.tp=defTp(a.pt,csH(a));matAnn(a);anns.push(a)});
+    pushHist('add',anns);$('sheet').style.display='none';flash(anns.length+' نقطه درج شد','on');req()}};
+{const _tp=tblPanel;tblPanel=function(){return _tp()+`<div class="fl keep"><label for="tbPre">پیشوند شماره</label><input id="tbPre" dir="ltr" style="width:90px" value="${esc(TBL.pre||'')}"><label for="tbSuf">پسوند</label><input id="tbSuf" dir="ltr" style="width:90px" value="${esc(TBL.suf||'')}"></div>`}}
+$('panel').addEventListener('input',e=>{if(e.target.id==='tbPre')TBL.pre=e.target.value;else if(e.target.id==='tbSuf')TBL.suf=e.target.value});
+
+/* ---- ارتفاع برنامه در حالت صفحه‌ی اصلی گوشی ---- */
+setInterval(fitApp,800);addEventListener('pageshow',fitApp);document.addEventListener('visibilitychange',fitApp);addEventListener('touchstart',fitApp,{passive:true,once:true});
 
 buildTools();syncChips();loadFonts();$('ver').textContent='v'+APP_VER;applyHeaderIcons();showWelcome();
 (async()=>{try{const k=localStorage.getItem('mv_resume');if(k){localStorage.removeItem('mv_resume');await loadSaved(k,'r:');isDirty=true;setDirtyUI()}}catch(_){}refreshSaved();showNews()})();
