@@ -271,6 +271,14 @@ input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-we
 .gsh{border:1px solid;border-radius:12px;margin:8px 0}.gsh>summary{list-style:none;padding:11px 12px;font-size:14px;cursor:pointer;display:flex;justify-content:space-between}.gsh>summary::-webkit-details-marker{display:none}.gsh .gbody{padding:8px}
 .gsh.inc{border-color:#34c759}.gsh.inc>summary{background:rgba(52,199,89,.16);color:#34c759}
 .gsh.exc{border-color:#ff453a}.gsh.exc>summary{background:rgba(255,69,58,.16);color:#ff453a}
+
+body.noDB #tools,body.noDB #sub{display:none!important}
+body.noDB #top{padding-top:max(16px,env(safe-area-inset-top));padding-bottom:12px}
+body.noDB #top button{font-size:20px;min-height:54px;padding:12px 15px!important}
+body.noDB #top button svg{width:30px;height:30px}
+body.noDB #fname{font-size:18px}
+body.noDB #bMode,body.noDB #bUndo,body.noDB #bRedo,body.noDB #bLayers,body.noDB #bClose,body.noDB #bSave{display:none!important}
+#empty button{min-width:200px;padding:14px 18px;font-size:16px}
 </style>
 </head>
 <body>
@@ -296,7 +304,7 @@ input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-we
       <b dir="ltr">IDCAD</b>
       <div>فایل <span dir="ltr">DXF</span> یا <span dir="ltr">DWG</span> را از حافظه گوشی انتخاب کنید.<br>فایل <span dir="ltr">DWG</span> خودکار به <span dir="ltr">DXF</span> تبدیل می‌شود.</div>
       <button class="pri" id="bOpen2">📂 انتخاب فایل</button>
-      <button id="bDemo">نمونه‌ی آزمایشی</button>
+      <button id="bBlank">📄 صفحه‌ی خالی</button><button id="bDemo">نمونه‌ی آزمایشی</button>
       <div id="saved"></div>
     </div>
   </div>
@@ -527,7 +535,7 @@ const $=id=>document.getElementById(id);
 const cv=$('cv');let g=cv.getContext('2d');
 let W=0,H=0,dpr=1,DB=null,fileName='—';
 const view={cx:0,cy:0,s:1};
-const APP_VER='2.5.0';
+const APP_VER='2.6.0';
 const S={dec:3,snap:true,snapE:true,snapM:true,snapC:true,dark:true,ortho:false,lw:false,font:'naz',lat:'sans',ptxt:'normal',minTxt:0,mode:'edit',dlm:'auto',dom:'auto',pmin:false,idq:true,cbg:true,lps:'m',lpz:6,snapPt:true,snapP:true,snapX:true,snapQ:true,snapN:false,cint:1,showDef:false,showPts:true,txm:'real',txf:11,rep:false,ask:true,dcol:0xffa500,imm:true,auto:true,autoSec:30};
 const FONTS={naz:'نازنین',nazb:'نازنین پررنگ',titr:'تیتر',lotus:'لوتوس',zar:'زر',yagut:'یاقوت',mitra:'میترا',traffic:'ترافیک',calibri:'کالیبری (لاتین)',sys:'فونت سیستم'};
 const LATS={sans:'بدون سر (ساده)',serif:'سریف (کتابی)',mono:'هم‌عرض',cur:'دست‌نویس',cal:'کالیبری'};const LATF={cal:"'F_calibri',Calibri,Carlito,Tahoma,sans-serif",sans:"Tahoma,'DejaVu Sans',Arial,sans-serif",serif:"Georgia,'Times New Roman','DejaVu Serif',serif",mono:"Menlo,Consolas,'Courier New',monospace",cur:"'Snell Roundhand','Comic Sans MS',cursive"};
@@ -618,7 +626,7 @@ function drawLoupe(){
   if(sn.t)markerPx(sx,sy,sn.t,'#33ff99');
   g.fillStyle='rgba(10,12,16,.82)';g.fillRect(0,L-fs*2.9,L,fs*2.9);
   g.fillStyle='#e8ecf2';g.font=fs+'px ui-monospace,Menlo,monospace';g.textAlign='left';g.textBaseline='alphabetic';
-  g.fillText('X '+f(sn.x),5,L-fs*1.7);g.fillText('Y '+f(sn.y),5,L-fs*0.55);
+  g.fillText('E '+f(sn.x),5,L-fs*1.7);g.fillText('N '+f(sn.y),5,L-fs*0.55);
   if(sn.t){g.fillStyle='#33ff99';g.textAlign='right';g.font=fs+'px Tahoma,sans-serif';g.fillText({e:'انتها',m:'وسط',c:'مرکز',i:'درج',n:'نقطه',x:'تقاطع',p:'عمود',q:'ربع',r:'نزدیک'}[sn.t]||'',L-5,L-fs*0.55)}
   g.restore();
   g.lineWidth=1.5;g.strokeStyle='rgba(0,0,0,.7)';g.strokeRect(lx-bw-0.75,ly-bw-0.75,L+2*bw+1.5,L+2*bw+1.5);
@@ -785,19 +793,19 @@ function renderPanel(){
   else if(tool==='prop'){
     const C=(sel&&sel.s===undefined)?arcOf(sel):null;
     if(!sel)h+='<div class="hint">روی یک خط، پلی‌لاین، دایره، کمان یا متن ضربه بزنید</div>';
-    else if(sel.s!==undefined){h+=row('نوع','متن')+row('لایه',esc(sel.L.name))+row('متن',esc(sel.s.split('\n').join(' ⏎ ')))+txtDiag(sel)+row('X',f(sel.x))+row('Y',f(sel.y))+row('ارتفاع متن',f(sel.h))}
+    else if(sel.s!==undefined){h+=row('نوع','متن')+row('لایه',esc(sel.L.name))+row('متن',esc(sel.s.split('\n').join(' ⏎ ')))+txtDiag(sel)+row('E',f(sel.x))+row('N',f(sel.y))+row('ارتفاع متن',f(sel.h))}
     else{const i=entInfo(sel);h+=row('نوع',sel.info.type)+row('لایه',esc(sel.L.name));
-      if(C)h+=row('مرکز X',f(C.cx))+row('مرکز Y',f(C.cy))+(C.z!==undefined?row('مرکز Z',f(C.z)):'')+row('شعاع',f(C.r),'big')+row('طول کمان',f(C.len))+row('زاویه‌ی کمان',dmsStr(Math.abs(C.sw)*180/Math.PI))+(C.chord?row('وتر',f(C.chord)):'');
+      if(C)h+=row('مرکز E',f(C.cx))+row('مرکز N',f(C.cy))+(C.z!==undefined?row('مرکز Z',f(C.z)):'')+row('شعاع',f(C.r),'big')+row('طول کمان',f(C.len))+row('زاویه‌ی کمان',dmsStr(Math.abs(C.sw)*180/Math.PI))+(C.chord?row('وتر',f(C.chord)):'');
       h+=row('طول '+(sel.info.type==='POINT'?'':'(محیط اگر بسته)'),f(i.len),'big');
       if(i.area!==undefined)h+=row('مساحت',f(i.area),'big');
       if(sel.info.z&&sel.info.z.length===2&&Math.abs(sel.info.z[1]-sel.info.z[0])>1e-9)h+=row('طول اریب (سه‌بعدی)',f(Math.hypot(i.len,sel.info.z[1]-sel.info.z[0])));
-      if(sel.info.type==='POINT')h+=row('X',f(sel.pts[0]))+row('Y',f(sel.pts[1]))+row('Z',f(sel.info.z[0]));}
+      if(sel.info.type==='POINT')h+=row('E',f(sel.pts[0]))+row('N',f(sel.pts[1]))+row('Z',f(sel.info.z[0]));}
     h+=(S.mode==='view'?'':propEdit())+btns([['copy','کپی',!sel||sel.s!==undefined],['ctr','مرکز در مختصات',!C]]);}
   else if(tool==='line'||tool==='pl'||tool==='arc'){
     const nm={line:'خط',pl:'پلی‌لاین',arc:'کمان'}[tool];
     if(tool==='arc'){const need=['نقطه‌ی شروع','یک نقطه‌ی میانی روی کمان','نقطه‌ی پایان'];
       if(live.length<3)h+=`<div class="hint">${need[live.length]} را مشخص کنید، سپس «ثبت نقطه» را بزنید</div>`;
-      else{const A=arc3(live[0],live[1],live[2]);if(A)h+=row('مرکز X',f(A.cx))+row('مرکز Y',f(A.cy))+row('شعاع',f(A.r),'big')+row('طول کمان',f(A.len))+row('زاویه‌ی کمان',dmsStr(Math.abs(A.sw)*180/Math.PI));else h+='<div class="hint">سه نقطه روی یک راستا هستند</div>'}}
+      else{const A=arc3(live[0],live[1],live[2]);if(A)h+=row('مرکز E',f(A.cx))+row('مرکز N',f(A.cy))+row('شعاع',f(A.r),'big')+row('طول کمان',f(A.len))+row('زاویه‌ی کمان',dmsStr(Math.abs(A.sw)*180/Math.PI));else h+='<div class="hint">سه نقطه روی یک راستا هستند</div>'}}
     else{
       if(live.length<1)h+=`<div class="hint">نقطه‌ی اول ${nm} را مشخص کنید</div>`;
       else if(live.length<2)h+='<div class="hint">نقطه‌ی بعدی را مشخص کنید</div>';
@@ -1030,7 +1038,7 @@ const byId=(L,id)=>L.find(x=>x.id===id)||L[0];
 const tsById=id=>byId(TS,id),dsById=id=>byId(DSL,id),csById=id=>byId(CSL,id);
 const dsCur=()=>DSL[dsi]||DSL[0],csCur=()=>CSL[csi]||CSL[0],tsCur=()=>TS[tsi]||TS[0];
 const uid=()=>'s'+Math.random().toString(36).slice(2,8);
-const NEWS=['سبک لیبل با قالب‌های PENZD و مانند آن و ویرایشگر سه‌زبانه؛ کتابخانه‌ی سبک نقطه؛ توضیح و ارتفاع هنگام درج؛ تصحیح ارتفاع؛ ویژگی‌های مشترک چند نقطه؛ E و N به‌جای X و Y.','نوار پایین شناور و نام زبانه‌ها همیشه دیده می‌شود؛ مایل درست شد؛ ارتفاع کنار دایره‌ی موقعیت؛ شامل/به‌جز در دو کرکره؛ لایه‌های IDCAD؛ ویرایش شماره، ارتفاع و توضیح نقطه؛ فیلت بر اساس سمت لمس.','گروه‌های شرط‌دار (شامل و به‌جز با شماره و توضیح)، وارد کردن به گروه موجود یا تازه، خروجی متنی داخل هر گروه','سبک نقطه‌ی دو دسته‌ای (بعلاوه/ضربدر/ستاره با مربع/لوزی/دایره) و نسبت اندازه','پیکان شمال، جهت نگاه و ارتفاع از سطح دریا در مکان من','فیلت و پخ بین دو قسمت غیرمجاور یک پلی‌لاین؛ دکمه‌ی ✕ در مساحت با انتخاب شیء','دکمه‌ها بزرگ‌تر؛ کادر رنگ مربعی؛ ابزار نمایش مرز برنامه در «درباره»','زبانه‌ی «مختصات»: برداشت، درج، وارد کردن، گروه‌ها، جدول، ارتفاع، پروفیل، مکان من و سبک‌ها در یک جا','شماره‌ی نقطه در هر نقشه یکتا است؛ توضیح نقطه جدا و مشترک؛ قالب «شماره + توضیح»','سبک نقطه (شکل و اندازه‌ی نشانه) برای درج و هر گروه','برش و امتداد: حالت سریع و استاندارد دوباره در پنل','فیلت و پخ برای پلی‌لاین باز؛ مساحت با انتخاب شیء یا نقطه‌به‌نقطه','موقعیت من: میانگین‌گیری، فیلتر خطا و تصحیح روی نقطه‌ی معلوم','اصلاح ارور کمان، نوار زبانه‌ها و پایین ورقه‌ها','متن کاتب (خط کاتب) با کدگشایی درست و جهت درست نمایش داده می‌شود','لمس جای خالی انتخاب را برمی‌دارد؛ همه‌ی دکمه‌های پنل انتخاب در یک ردیف هم‌اندازه','نوار پیشرفت هنگام ذخیره؛ ارسال یا ذخیره‌ی نقشه از فهرست صفحه‌ی ورود','گروه‌بندی نقاط با نام، سبک نقطه و سبک مختصات؛ خروجی متنی گروه','درج نقاط حافظه روی نقشه، جدول با پیشوند و پسوند شماره','صفحه‌ی ورود: ده نقشه‌ی آخر به‌صورت فهرست زیر هم با نام کامل','زبانه‌ها با نام؛ با باز شدن یک زبانه نوار کوچک می‌شود و بعد از پایان یا لغو دستور برمی‌گردد','پیام کلیدها به شکل کپسول متحرک','دستگیره‌های آبی روی خط، پلی‌لاین و کمان؛ نگه‌داشتن: افزودن، حذف و جابه‌جایی رأس؛ تغییر شعاع کمان با دستگیره‌ی وسط','دکمه‌ی «ویژگی‌ها» در پنل پایین برای هر شیء انتخاب‌شده','علامت مرکز دایره و کمان با اندازه‌ی قابل تغییر','کادر و پس‌زمینه‌ی متن؛ تغییر اندازه‌ی متن با دستگیره','ارتفاع نقطه و پروفیل طولی از خط‌ها، منحنی‌ها و نقطه‌های دارای ارتفاع؛ درج پروفیل روی نقشه','وارد کردن نقطه از فایل متنی با سبک برچسب (شماره، ارتفاع، توضیح)','مکان من روی نقشه (UTM) و پیاده‌سازی تا نقطه‌ی هدف','ویرایش پلی‌لاین: الحاق، بستن، افزودن، حذف و جابه‌جایی رأس','قرینه، آرایه (مستطیلی و قطبی)، کشش و تطبیق ویژگی','دایمنشن شعاع، قطر و زاویه؛ انتخاب سریع و مجموع طول','چرخش و مقیاس با اهرم زنده و پیش‌نمایش؛ انتخاب داخل خود دستور','متن آزاد با کادر و صفحه‌کلید (فارسی و English)؛ نوشته‌های کاتب با فونت خطی درست خوانده می‌شوند','دکمه‌های پنل با نماد؛ کرکره‌ی کلیدهای اسنپ و عمود در گوشه‌ی بالا-چپ؛ ویژگی‌ها بی‌نیاز از تأیید','اصلاح منفجر کردن کمان، اکستند تا ضلع خود پلی‌لاین و نوار پایین صفحه']
+const NEWS=['صفحه‌ی ورود بزرگ‌تر و ساخت صفحه‌ی خالی؛ فاصله و زاویه‌ی زنده؛ ورود عددی خط و پلی‌لاین؛ مستطیل؛ نوع زاویه در تنظیمات.','سبک لیبل با قالب‌های PENZD و مانند آن و ویرایشگر سه‌زبانه؛ کتابخانه‌ی سبک نقطه؛ توضیح و ارتفاع هنگام درج؛ تصحیح ارتفاع؛ ویژگی‌های مشترک چند نقطه؛ E و N به‌جای X و Y.','نوار پایین شناور و نام زبانه‌ها همیشه دیده می‌شود؛ مایل درست شد؛ ارتفاع کنار دایره‌ی موقعیت؛ شامل/به‌جز در دو کرکره؛ لایه‌های IDCAD؛ ویرایش شماره، ارتفاع و توضیح نقطه؛ فیلت بر اساس سمت لمس.','گروه‌های شرط‌دار (شامل و به‌جز با شماره و توضیح)، وارد کردن به گروه موجود یا تازه، خروجی متنی داخل هر گروه','سبک نقطه‌ی دو دسته‌ای (بعلاوه/ضربدر/ستاره با مربع/لوزی/دایره) و نسبت اندازه','پیکان شمال، جهت نگاه و ارتفاع از سطح دریا در مکان من','فیلت و پخ بین دو قسمت غیرمجاور یک پلی‌لاین؛ دکمه‌ی ✕ در مساحت با انتخاب شیء','دکمه‌ها بزرگ‌تر؛ کادر رنگ مربعی؛ ابزار نمایش مرز برنامه در «درباره»','زبانه‌ی «مختصات»: برداشت، درج، وارد کردن، گروه‌ها، جدول، ارتفاع، پروفیل، مکان من و سبک‌ها در یک جا','شماره‌ی نقطه در هر نقشه یکتا است؛ توضیح نقطه جدا و مشترک؛ قالب «شماره + توضیح»','سبک نقطه (شکل و اندازه‌ی نشانه) برای درج و هر گروه','برش و امتداد: حالت سریع و استاندارد دوباره در پنل','فیلت و پخ برای پلی‌لاین باز؛ مساحت با انتخاب شیء یا نقطه‌به‌نقطه','موقعیت من: میانگین‌گیری، فیلتر خطا و تصحیح روی نقطه‌ی معلوم','اصلاح ارور کمان، نوار زبانه‌ها و پایین ورقه‌ها','متن کاتب (خط کاتب) با کدگشایی درست و جهت درست نمایش داده می‌شود','لمس جای خالی انتخاب را برمی‌دارد؛ همه‌ی دکمه‌های پنل انتخاب در یک ردیف هم‌اندازه','نوار پیشرفت هنگام ذخیره؛ ارسال یا ذخیره‌ی نقشه از فهرست صفحه‌ی ورود','گروه‌بندی نقاط با نام، سبک نقطه و سبک مختصات؛ خروجی متنی گروه','درج نقاط حافظه روی نقشه، جدول با پیشوند و پسوند شماره','صفحه‌ی ورود: ده نقشه‌ی آخر به‌صورت فهرست زیر هم با نام کامل','زبانه‌ها با نام؛ با باز شدن یک زبانه نوار کوچک می‌شود و بعد از پایان یا لغو دستور برمی‌گردد','پیام کلیدها به شکل کپسول متحرک','دستگیره‌های آبی روی خط، پلی‌لاین و کمان؛ نگه‌داشتن: افزودن، حذف و جابه‌جایی رأس؛ تغییر شعاع کمان با دستگیره‌ی وسط','دکمه‌ی «ویژگی‌ها» در پنل پایین برای هر شیء انتخاب‌شده','علامت مرکز دایره و کمان با اندازه‌ی قابل تغییر','کادر و پس‌زمینه‌ی متن؛ تغییر اندازه‌ی متن با دستگیره','ارتفاع نقطه و پروفیل طولی از خط‌ها، منحنی‌ها و نقطه‌های دارای ارتفاع؛ درج پروفیل روی نقشه','وارد کردن نقطه از فایل متنی با سبک برچسب (شماره، ارتفاع، توضیح)','مکان من روی نقشه (UTM) و پیاده‌سازی تا نقطه‌ی هدف','ویرایش پلی‌لاین: الحاق، بستن، افزودن، حذف و جابه‌جایی رأس','قرینه، آرایه (مستطیلی و قطبی)، کشش و تطبیق ویژگی','دایمنشن شعاع، قطر و زاویه؛ انتخاب سریع و مجموع طول','چرخش و مقیاس با اهرم زنده و پیش‌نمایش؛ انتخاب داخل خود دستور','متن آزاد با کادر و صفحه‌کلید (فارسی و English)؛ نوشته‌های کاتب با فونت خطی درست خوانده می‌شوند','دکمه‌های پنل با نماد؛ کرکره‌ی کلیدهای اسنپ و عمود در گوشه‌ی بالا-چپ؛ ویژگی‌ها بی‌نیاز از تأیید','اصلاح منفجر کردن کمان، اکستند تا ضلع خود پلی‌لاین و نوار پایین صفحه']
 
 /* ---- متن ---- */
 function paintText(t,s,sx,sy,col,halo){
@@ -1154,7 +1162,7 @@ function dimGeom(kind,P,C,d,hb,mode){
     const p1=P[0],p2=P[1];
     if(P.length<3){push([p1.x,p1.y,p2.x,p2.y]);
       const ddx=p2.x-p1.x,ddy=p2.y-p1.y,L=Math.hypot(ddx,ddy),rot=ROT(Math.atan2(ddy,ddx)),mx=(p1.x+p2.x)/2,my=(p1.y+p2.y)/2;
-      const info=kind==='dal'?'طول: '+dimStr(L,'',d):'ΔX='+dimStr(Math.abs(ddx),'',d)+'   ΔY='+dimStr(Math.abs(ddy),'',d)+'   طول='+dimStr(L,'',d);
+      const info=kind==='dal'?'طول: '+dimStr(L,'',d):'ΔE='+dimStr(Math.abs(ddx),'',d)+'   ΔN='+dimStr(Math.abs(ddy),'',d)+'   طول='+dimStr(L,'',d);
       return {polys,h,info,prevTxt:{x:mx-Math.sin(rot)*h*.35,y:my+Math.cos(rot)*h*.35,rot,s:dimStr(L,'',d),ah:'center',av:'alphabetic'}}}
     const p3=P[2];let dx,dy;
     if(kind==='dal'){const L=Math.hypot(p2.x-p1.x,p2.y-p1.y);if(L<1e-12)return null;dx=(p2.x-p1.x)/L;dy=(p2.y-p1.y)/L}
@@ -1188,12 +1196,12 @@ function dimGeom(kind,P,C,d,hb,mode){
   if(kind==='dord'){
     if(P.length<1)return null;const F=P[0],cr=[];
     for(let q=0;q<12;q++){const t=q*Math.PI/6;cr.push(F.x+h*.25*Math.cos(t),F.y+h*.25*Math.sin(t))}push(cr,true);
-    if(P.length<2)return {polys,h,info:'X='+dimStr(F.x,'',d)+'   Y='+dimStr(F.y,'',d)};
+    if(P.length<2)return {polys,h,info:'E='+dimStr(F.x,'',d)+'   N='+dimStr(F.y,'',d)};
     const E=P[1];let mm=mode||'auto';if(mm==='auto')mm=Math.abs(E.y-F.y)>=Math.abs(E.x-F.x)?'x':'y';
     const Q=mm==='x'?{x:F.x,y:E.y}:{x:E.x,y:F.y},L=Math.hypot(Q.x-F.x,Q.y-F.y);
     if(L<1e-12)return {polys,h,m:mm};
     const ux=(Q.x-F.x)/L,uy=(Q.y-F.y)/L,g0=h*.25;push([F.x+ux*g0,F.y+uy*g0,Q.x,Q.y]);
-    const v=mm==='x'?F.x:F.y,s=dimStr(v,d.ordPre?(mm==='x'?'X=':'Y='):'',d);
+    const v=mm==='x'?F.x:F.y,s=dimStr(v,d.ordPre?(mm==='x'?'E=':'N='):'',d);
     if(mm==='x'){const sg=uy>=0?1:-1;txt={x:Q.x,y:Q.y+sg*h*.3,rot:0,s,ah:'center',av:sg>0?'alphabetic':'top'}}
     else{const sg=ux>=0?1:-1;txt={x:Q.x+sg*h*.3,y:Q.y,rot:0,s,ah:sg>0?'left':'right',av:'middle'}}
     return {polys,txt,h,val:v,m:mm}}
@@ -1407,7 +1415,7 @@ function openDS(){
   <div class="fl"><label>فاصله از شیء (ضریب)</label><input type="number" id="dsEg" step="any" value="${d.eg}"></div>
   <div class="fl"><label>امتداد خط کمکی (ضریب)</label><input type="number" id="dsEo" step="any" value="${d.eo}"></div>
   <div class="fl"><label>رنگ</label><select id="dsCol">${opts(COLS,d.col)}</select></div>
-  <label class="lr"><input type="checkbox" id="dsOrd" ${d.ordPre?'checked':''}><span class="nm" style="direction:rtl;text-align:right">در اورینت حرف محور (X= یا Y=) هم نوشته شود</span></label>
+  <label class="lr"><input type="checkbox" id="dsOrd" ${d.ordPre?'checked':''}><span class="nm" style="direction:rtl;text-align:right">در اورینت حرف محور (E= یا N=) هم نوشته شود</span></label>
   <label class="lr"><input type="checkbox" id="dsArc" ${d.arcSym?'checked':''}><span class="nm" style="direction:rtl;text-align:right">در ارک نشانه‌ی کمان (⌒) نوشته شود</span></label>
   <div class="sn">تغییرها روی دایمنشن‌های قبلی هم اعمال می‌شود.</div>
   <div class="btns"><button id="dsNew">＋ استایل جدید</button><button id="dsDel" ${DSL.length<2?'disabled':''}>حذف</button><button class="pri" id="dsOk">بستن</button></div>`);
@@ -2542,17 +2550,17 @@ function propEdit(){
   let h=prop3d(o)+'<div class="sn" style="margin-top:8px">ویرایش ویژگی‌ها</div><div class="pegrid">';
   const I=o.info;
   if(o.s!==undefined){
-    h+=`<div class="fl keep pe w2"><label for="pe_s">متن</label><textarea id="pe_s" rows="2">${esc(o.s)}</textarea></div>`+peNum('pe_x','X',o.x)+peNum('pe_y','Y',o.y)+peNum('pe_h','ارتفاع',o.h)+peNum('pe_r','زاویه (درجه)',(o.rot||0)*180/Math.PI)}
+    h+=`<div class="fl keep pe w2"><label for="pe_s">متن</label><textarea id="pe_s" rows="2">${esc(o.s)}</textarea></div>`+peNum('pe_x','E',o.x)+peNum('pe_y','N',o.y)+peNum('pe_h','ارتفاع',o.h)+peNum('pe_r','زاویه (درجه)',(o.rot||0)*180/Math.PI)}
   else{
     const P=o.pts;
-    if(I.type==='CIRCLE'&&I.c)h+=peNum('pe_cx','مرکز X',I.c[0])+peNum('pe_cy','مرکز Y',I.c[1])+peNum('pe_r','شعاع',I.r)+peNum('pe_d','قطر',2*I.r);
-    else if(I.type==='ARC'&&I.c)h+=peNum('pe_cx','مرکز X',I.c[0])+peNum('pe_cy','مرکز Y',I.c[1])+peNum('pe_r','شعاع',I.r)+peNum('pe_a0','زاویه‌ی شروع',Math.atan2(P[1]-I.c[1],P[0]-I.c[0])*180/Math.PI)+peNum('pe_sw','گستره‌ی کمان (درجه)',I.sw*180/Math.PI);
-    else if(I.type==='POINT')h+=peNum('pe_px','X',P[0])+peNum('pe_py','Y',P[1])+peNum('pe_pz','Z',(I.z&&I.z[0])||0);
+    if(I.type==='CIRCLE'&&I.c)h+=peNum('pe_cx','مرکز E',I.c[0])+peNum('pe_cy','مرکز N',I.c[1])+peNum('pe_r','شعاع',I.r)+peNum('pe_d','قطر',2*I.r);
+    else if(I.type==='ARC'&&I.c)h+=peNum('pe_cx','مرکز E',I.c[0])+peNum('pe_cy','مرکز N',I.c[1])+peNum('pe_r','شعاع',I.r)+peNum('pe_a0','زاویه‌ی شروع',Math.atan2(P[1]-I.c[1],P[0]-I.c[0])*180/Math.PI)+peNum('pe_sw','گستره‌ی کمان (درجه)',I.sw*180/Math.PI);
+    else if(I.type==='POINT')h+=peNum('pe_px','E',P[0])+peNum('pe_py','N',P[1])+peNum('pe_pz','Z',(I.z&&I.z[0])||0);
     else if(P.length===4&&!o.closed&&!I.xl&&!I.ex){const dx=P[2]-P[0],dy=P[3]-P[1];
       h+=peNum('pe_x1','X۱',P[0])+peNum('pe_y1','Y۱',P[1])+peNum('pe_x2','X۲',P[2])+peNum('pe_y2','Y۲',P[3])+peNum('pe_len','طول',Math.hypot(dx,dy))+peNum('pe_ang','زاویه (درجه)',Math.atan2(dy,dx)*180/Math.PI)}
     else if(!I.xl&&!I.ex&&!I.arcs&&P.length>=6&&P.length<=240){
       h+='</div><div class="sn">رأس‌ها (X و Y)</div><div class="pegrid">';
-      for(let i=0;i<P.length/2;i++)h+=peNum('pe_vx'+i,'X'+(i+1),P[i*2])+peNum('pe_vy'+i,'Y'+(i+1),P[i*2+1])}
+      for(let i=0;i<P.length/2;i++)h+=peNum('pe_vx'+i,'E'+(i+1),P[i*2])+peNum('pe_vy'+i,'N'+(i+1),P[i*2+1])}
     else{h+='</div><div class="sn">برای این نوع شیء فقط رنگ، ضخامت و لایه قابل ویرایش است.</div><div class="pegrid">'}
     const lw=o.lc|0;
     h+=`<div class="fl keep pe"><label for="pe_lw">ضخامت خط</label><select id="pe_lw" data-o="${lw}">${opts({0:'نازک',1:'متوسط',2:'ضخیم',3:'خیلی ضخیم'},lw)}</select></div>`}
@@ -2585,7 +2593,7 @@ function propApply(){
 
 /* ===== جدول مختصات ===== */
 const TBL={h:0,hdr:true};
-function tableRows(){const r=[];if(TBL.hdr)r.push(['شماره','X','Y','Z']);log.forEach((q,i)=>r.push([(TBL.pre||'')+(q.n!==undefined?q.n:i+1)+(TBL.suf||''),f(q.x),f(q.y),f(q.z||0)]));return r}
+function tableRows(){const r=[];if(TBL.hdr)r.push(['شماره','E','N','Z']);log.forEach((q,i)=>r.push([(TBL.pre||'')+(q.n!==undefined?q.n:i+1)+(TBL.suf||''),f(q.x),f(q.y),f(q.z||0)]));return r}
 function tableGeo(a){
   const h=a.h0,rh=h*2,rows=a.rows,nc=4,cw=[];
   for(let c=0;c<nc;c++){let m=1;for(const r of rows)m=Math.max(m,String(r[c]).length);cw.push(Math.max(m*h*.62+h*1.2,h*3))}
@@ -4047,6 +4055,91 @@ NACT.mpv=()=>{const L=selCoords();if(!L.length)return;
       const pt=Object.assign({},a.pt);if(d!=='')pt.d=d;if(zs!=='')pt.z=parseFloat(zs)||0;if(za!=='')pt.z=(pt.z||0)+(parseFloat(za)||0);a.pt=pt;
       regen(a);list.push({a,from,to:annSnap(a)})}
     pushHist('edit',[],{adds:[],dels:[],anns:list});$('sheet').style.display='none';flash(list.length+' نقطه تغییر کرد','on');selSet=[];L.forEach(a=>selSet.push(...a.objs));renderPanel();req()}};
+
+/* ===== نسخه‌ی ۲٫۶ ===== */
+S.angm='az';S.ld=false;S.la=false;S.nm=false;
+try{const q=JSON.parse(localStorage.getItem('mv_v26')||'{}');['angm','ld','la','nm'].forEach(k=>{if(q[k]!==undefined)S[k]=q[k]})}catch(_){}
+const sv26=()=>{try{localStorage.setItem('mv_v26',JSON.stringify({angm:S.angm,ld:S.ld,la:S.la,nm:S.nm}))}catch(_){}};
+/* کلیدهای کمکی تازه */
+Object.assign(ICONS,{c_ld:'<path d="M4 17 20 7"/><path d="M4 13v8M20 3v8"/>',c_la:'<path d="M4 20h16M4 20 15 6"/><path d="M11 20a7 7 0 0 0-1.6-4.4"/>',c_nm:'<path d="M5 9h14M5 15h14M10 4 8 20M16 4l-2 16"/>'});
+Object.assign(CHIP_T,{ld:'فاصله‌ی زنده تا نقطه‌ی قبل',la:'زاویه‌ی زنده',nm:'ورود عددی (طول و زاویه)'});
+(function(){const c=$('chips'),d=c&&c.querySelector('[data-c="dcol"]');if(!c)return;
+  for(const k of ['ld','la','nm']){const b=document.createElement('button');b.dataset.c=k;b.title=CHIP_T[k];b.setAttribute('aria-label',CHIP_T[k]);b.innerHTML=_ic(ICONS['c_'+k]);c.insertBefore(b,d);
+    b.addEventListener('click',()=>{S[k]=!S[k];sv26();syncChips();flash(CHIP_T[k]+(S[k]?' روشن شد':' خاموش شد'),S[k]?'on':'off');req()})}
+  syncChips()})();
+/* نوع زاویه در تنظیمات */
+{const _os=openSettings;openSettings=function(t){_os(t);if(setTab!=='snap')return;const sb=$('sheetBox').querySelector('.setbody')||$('sheetBox');
+  const d=document.createElement('div');d.className='lr';d.innerHTML='<span class="nm" style="text-align:right;direction:rtl">نوع زاویه (زاویه‌ی زنده و ورود عددی)</span><select id="sAngm">'+opts({az:'سمت (آزیموت) از شمال، ساعت‌گرد',east:'از محور شرق، پادساعت‌گرد',rel:'نسبت به پاره‌خط قبلی (مثبت = چپ)'},S.angm)+'</select>';sb.appendChild(d)}}
+$('sheetBox').addEventListener('change',e=>{if(e.target.id==='sAngm'){S.angm=e.target.value;sv26();req()}});
+/* ابزارهای زاویه */
+const LIVET=new Set(['line','pl','rect','dist','area']);
+function dirOf(deg,mode,pd){const t=deg*Math.PI/180;if(mode==='az')return {x:Math.sin(t),y:Math.cos(t)};
+  if(mode==='rel'&&pd){const u=Math.atan2(pd.y,pd.x)+t;return {x:Math.cos(u),y:Math.sin(u)}}return {x:Math.cos(t),y:Math.sin(t)}}
+function angOf(dx,dy,mode,pd){let a;if(mode==='az'){a=Math.atan2(dx,dy)*180/Math.PI;return a<0?a+360:a}
+  if(mode==='rel'&&pd){a=(Math.atan2(dy,dx)-Math.atan2(pd.y,pd.x))*180/Math.PI;return ((a+180)%360+360)%360-180}
+  a=Math.atan2(dy,dx)*180/Math.PI;return a<0?a+360:a}
+function prevDirFor(ps){const n=ps.length;if(n<2)return null;const a=ps[n-2],b=ps[n-1],L=Math.hypot(b.x-a.x,b.y-a.y);return L>0?{x:(b.x-a.x)/L,y:(b.y-a.y)/L}:null}
+const effMode=pd=>(S.angm==='rel'&&!pd)?'az':S.angm;
+/* نمایش زنده کنار نقطه */
+let NUMV=null;
+function liveDraw(){if(!DB||!LIVET.has(tool))return;
+  if(NUMV){g.save();g.setLineDash([6,4]);g.strokeStyle='#64d2ff';g.lineWidth=2;g.beginPath();NUMV.pts.forEach((p,i)=>{const [a,b]=w2s(p.x,p.y);i?g.lineTo(a,b):g.moveTo(a,b)});if(NUMV.closed)g.closePath();g.stroke();
+    g.setLineDash([]);g.fillStyle='#64d2ff';NUMV.pts.forEach(p=>{const [a,b]=w2s(p.x,p.y);g.beginPath();g.arc(a,b,3.5,0,7);g.fill()});g.restore()}
+  const cur=prec?prec.snap:tent;if(!cur||!pts.length)return;
+  if(tool==='rect'&&!NUMV){const a=pts[0],P=[[a.x,a.y],[cur.x,a.y],[cur.x,cur.y],[a.x,cur.y]];g.save();g.setLineDash([6,4]);g.strokeStyle='#ffd23f';g.lineWidth=2;g.beginPath();P.forEach((p,i)=>{const [x,y]=w2s(p[0],p[1]);i?g.lineTo(x,y):g.moveTo(x,y)});g.closePath();g.stroke();g.restore()}
+  if(!S.ld&&!S.la)return;
+  const ref=tool==='rect'?pts[0]:pts[pts.length-1],dx=cur.x-ref.x,dy=cur.y-ref.y,L=Math.hypot(dx,dy);if(L<1e-9)return;
+  const pd=tool==='rect'?null:prevDirFor(pts),eff=effMode(pd),A=angOf(dx,dy,eff,pd),ln=[];
+  if(S.ld)ln.push(tool==='rect'?'↔ '+f(Math.abs(dx))+'   ↕ '+f(Math.abs(dy)):'↔ '+f(L));
+  if(S.la&&tool!=='rect')ln.push('∠ '+(eff==='az'?dmsStr(A):A.toFixed(2)+'°'));
+  if(!ln.length)return;
+  const [sx,sy]=w2s(cur.x,cur.y);g.save();g.font='bold 13px sans-serif';g.textAlign='left';g.textBaseline='middle';
+  const w=Math.max(...ln.map(s=>g.measureText(s).width))+14,h=ln.length*18+6;let bx=Math.min(Math.max(4,sx+18),W-w-4),by=sy-h-26;if(by<4)by=sy+30;
+  g.fillStyle='rgba(10,12,16,.82)';g.fillRect(bx,by,w,h);g.fillStyle='#ffd23f';ln.forEach((s,i)=>g.fillText(s,bx+7,by+3+9+i*18));g.restore()}
+{const _oe=overlayExtra;overlayExtra=function(a,b,c){_oe(a,b,c);try{liveDraw()}catch(_){}}}
+/* مستطیل */
+NEWT.rect={panel(){return `<div class="hint keep">${pts.length?'گوشه‌ی مقابل را مشخص کنید':'گوشه‌ی اول مستطیل را مشخص کنید'}${S.nm?' — با ورود عددی، پس از لمس طول و عرض را می‌نویسید':''}</div>`+btns([['clear','لغو',!pts.length]])}};
+{const dg=GROUPS.find(x=>x.id==='draw');if(dg&&!dg.items.some(i=>i[0]==='rect'))dg.items.splice(2,0,['rect','▭','مستطیل']);TN.rect='مستطیل'}
+MEAS.rect=1;
+function rectAdd(c,z){const flat=[],sn=[];for(const p of c){flat.push(p.x,p.y);sn.push([p.x,p.y,z,'e'])}
+  const pr=addUserPrim(flat,true,'LWPOLYLINE',{zs:c.map(()=>z)},sn);pushHist('add',[pr]);pts=[];tent=null;NUMV=null;flash('مستطیل رسم شد');renderPanel();req()}
+const rectCorners=(a,l,w,d)=>{const n={x:-d.y,y:d.x};return [{x:a.x,y:a.y},{x:a.x+d.x*l,y:a.y+d.y*l},{x:a.x+d.x*l+n.x*w,y:a.y+d.y*l+n.y*w},{x:a.x+n.x*w,y:a.y+n.y*w}]};
+/* پنجره‌ی ورود عددی */
+{const st=document.createElement('style');st.textContent='#numbox{position:fixed;left:8px;right:8px;bottom:8px;z-index:25;background:var(--bar);border:1px solid var(--line);border-radius:calc(var(--r)*1.7);padding:10px;direction:rtl;box-shadow:0 4px 18px rgba(0,0,0,.6);display:none;max-height:60vh;overflow:auto}#numbox .fl{margin:5px 0}#numbox .btns{margin-top:8px}';document.head.appendChild(st)}
+function numBox(title,fields,btnsH){let d=$('numbox');if(!d){d=document.createElement('div');d.id='numbox';document.body.appendChild(d)}
+  d.innerHTML=`<b>${title}</b>${fields.map(([id,t,v])=>`<div class="fl"><label>${t}</label><input type="number" id="${id}" step="any" inputmode="decimal" value="${v}"></div>`).join('')}<div class="btns">${btnsH}</div>`;d.style.display='block';return d}
+function numClose(){const d=$('numbox');if(d)d.style.display='none';NUMV=null;renderPanel();req()}
+const nv=id=>parseFloat($(id).value);
+const angLbl=m=>m==='az'?'سمت (آزیموت) — درجه':m==='rel'?'زاویه نسبت به پاره‌ی قبلی — درجه (مثبت = چپ)':'زاویه از محور شرق — درجه';
+function numStart(tp){const d=S.dec,b=numBox('نقطه‌ی شروع',[['nE','E (شرقی)',tp.x.toFixed(d)],['nN','N (شمالی)',tp.y.toFixed(d)]],'<button class="pri" id="nOk">تأیید</button><button id="nNo">لغو</button>');
+  const cur=()=>({x:nv('nE'),y:nv('nN'),z:tp.z||0}),pv=()=>{const p=cur();NUMV=isFinite(p.x)&&isFinite(p.y)?{pts:[p],closed:false}:null;req()};b.oninput=pv;pv();
+  $('nOk').onclick=()=>{const p=cur();if(!isFinite(p.x)||!isFinite(p.y))return;pts.push(p);numClose()};$('nNo').onclick=numClose}
+function numSeg(prev,tp){const d=S.dec,pd=prevDirFor(pts),eff=effMode(pd),dx=tp.x-prev.x,dy=tp.y-prev.y,L0=Math.hypot(dx,dy),A0=angOf(dx,dy,eff,pd),Ls=L0.toFixed(d),As=A0.toFixed(4),ex={x:L0?dx/L0:1,y:L0?dy/L0:0};
+  const closeBtn=tool==='pl'&&pts.length>=2?'<button id="nCl">ثبت و بستن</button>':'';
+  const b=numBox(tool==='line'?'خط':'پلی‌لاین',[['nL','طول',Ls],['nA',angLbl(eff),As]],'<button class="pri" id="nOk">تأیید</button>'+closeBtn+'<button id="nNo">لغو</button>');
+  const calc=()=>{const L=$('nL').value===Ls?L0:nv('nL'),dir=$('nA').value===As?ex:dirOf(nv('nA'),eff,pd);if(!isFinite(L)||!isFinite(dir.x))return null;return {x:prev.x+dir.x*L,y:prev.y+dir.y*L,z:tp.z||0}};
+  const pv=()=>{const p=calc();NUMV=p?{pts:[prev,p],closed:false}:null;req()};b.oninput=pv;pv();
+  const go=cl=>{const p=calc();if(!p)return;pts.push(p);numClose();_ad0();if(cl&&tool==='pl'&&pts.length>=3)finishPoly(true)};
+  $('nOk').onclick=()=>go(false);if($('nCl'))$('nCl').onclick=()=>go(true);$('nNo').onclick=numClose}
+function numRect(a,tp){const d=S.dec,rot0=S.angm==='az'?90:0,dirL=dirOf(rot0,S.angm==='az'?'az':'east',null),n0={x:-dirL.y,y:dirL.x},vx=tp.x-a.x,vy=tp.y-a.y,
+    l0=vx*dirL.x+vy*dirL.y,w0=vx*n0.x+vy*n0.y,Ls=l0.toFixed(d),Ws=w0.toFixed(d),Rs=String(rot0);
+  const b=numBox('مستطیل',[['nL','طول (در امتداد زاویه‌ی ضلع)',Ls],['nW','عرض (سمت چپ ضلع؛ منفی = راست)',Ws],['nA','زاویه‌ی ضلع طول — درجه ('+(S.angm==='az'?'سمت':'از شرق')+')',Rs]],'<button class="pri" id="nOk">تأیید</button><button id="nNo">لغو</button>');
+  const calc=()=>{const l=$('nL').value===Ls?l0:nv('nL'),w=$('nW').value===Ws?w0:nv('nW'),r=nv('nA');if(![l,w,r].every(isFinite))return null;return rectCorners(a,l,w,dirOf(r,S.angm==='az'?'az':'east',null))};
+  const pv=()=>{const c=calc();NUMV=c?{pts:c,closed:true}:null;req()};b.oninput=pv;pv();
+  $('nOk').onclick=()=>{const c=calc();if(!c)return;rectAdd(c,a.z||0);numClose()};$('nNo').onclick=numClose}
+let _ad0=()=>{};
+{const _ad=autoDraw;_ad0=()=>_ad();
+  autoDraw=function(){
+    if(tool==='rect'||(S.nm&&(tool==='line'||tool==='pl'))){const tp=pts.pop();if(!tp)return;
+      if(S.nm){if(!pts.length)return numStart(tp);if(tool==='rect')return numRect(pts[0],tp);return numSeg(pts[pts.length-1],tp)}
+      if(!pts.length){pts.push(tp);return}
+      const a=pts[0];return rectAdd([{x:a.x,y:a.y},{x:tp.x,y:a.y},{x:tp.x,y:tp.y},{x:a.x,y:tp.y}],a.z||0)}
+    return _ad()}}
+/* ===== صفحه‌ی خالی ===== */
+$('bBlank').onclick=()=>{let n=1;try{n=(+localStorage.getItem('mv_blank')||0)+1;localStorage.setItem('mv_blank',n)}catch(_){}
+  const dt=new Date().toLocaleDateString('fa-IR').replace(/\//g,'-'),tx=['0','SECTION','2','ENTITIES','0','ENDSEC','0','EOF'].join('\n');
+  const D=parseDXF(tx);D.srcText=tx;const _m=msg;msg=function(){};try{setDB(D,'نقشه '+n+' '+dt)}finally{msg=_m}
+  const pl=()=>{try{resize()}catch(_){}const s=Math.max(.5,W/120);view.s=s;view.cx=(W/2-24)/s;view.cy=(H/2-24)/s;req()};pl();setTimeout(pl,250);setTimeout(pl,700);flash('صفحه‌ی خالی ساخته شد؛ مبدأ (۰،۰) پایین چپ است','on')};
 
 buildTools();syncChips();loadFonts();$('ver').textContent='v'+APP_VER;applyHeaderIcons();showWelcome();
 (async()=>{try{const k=localStorage.getItem('mv_resume');if(k){localStorage.removeItem('mv_resume');await loadSaved(k,'r:');isDirty=true;setDirtyUI()}}catch(_){}refreshSaved();showNews()})();
