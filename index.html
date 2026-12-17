@@ -543,7 +543,7 @@ const $=id=>document.getElementById(id);
 const cv=$('cv');let g=cv.getContext('2d');
 let W=0,H=0,dpr=1,DB=null,fileName='—';
 const view={cx:0,cy:0,s:1};
-const APP_VER='3.1.0';
+const APP_VER='3.2.0';
 const S={dec:3,snap:true,snapE:true,snapM:true,snapC:true,dark:true,ortho:false,lw:false,font:'naz',lat:'sans',ptxt:'normal',minTxt:0,mode:'edit',dlm:'auto',dom:'auto',pmin:false,idq:true,cbg:true,lps:'m',lpz:6,snapPt:true,snapP:true,snapX:true,snapQ:true,snapN:false,cint:1,showDef:false,showPts:true,txm:'real',txf:11,rep:false,ask:true,dcol:0xffa500,imm:true,auto:true,autoSec:30};
 const FONTS={naz:'نازنین',nazb:'نازنین پررنگ',titr:'تیتر',lotus:'لوتوس',zar:'زر',yagut:'یاقوت',mitra:'میترا',traffic:'ترافیک',calibri:'کالیبری (لاتین)',sys:'فونت سیستم'};
 const LATS={sans:'بدون سر (ساده)',serif:'سریف (کتابی)',mono:'هم‌عرض',cur:'دست‌نویس',cal:'کالیبری'};const LATF={cal:"'F_calibri',Calibri,Carlito,Tahoma,sans-serif",sans:"Tahoma,'DejaVu Sans',Arial,sans-serif",serif:"Georgia,'Times New Roman','DejaVu Serif',serif",mono:"Menlo,Consolas,'Courier New',monospace",cur:"'Snell Roundhand','Comic Sans MS',cursive"};
@@ -1046,7 +1046,7 @@ const byId=(L,id)=>L.find(x=>x.id===id)||L[0];
 const tsById=id=>byId(TS,id),dsById=id=>byId(DSL,id),csById=id=>byId(CSL,id);
 const dsCur=()=>DSL[dsi]||DSL[0],csCur=()=>CSL[csi]||CSL[0],tsCur=()=>TS[tsi]||TS[0];
 const uid=()=>'s'+Math.random().toString(36).slice(2,8);
-const NEWS=['نسخه‌ی ۳٫۱: صفحه‌ی ورود با کاشی‌های ثابت؛ کلید زبان فقط در تنظیمات؛ پنجره‌ها هم‌عرض صفحه؛ خروج خودکار از مستطیل و اندازه‌گذاری سریع؛ خروجی متنی نقاط با قالب‌های PNEZD، PENZD و… و جداکننده‌ی دلخواه در یک فایل؛ متن مساحت در مرکز شکل؛ بستن خودکار پلی‌لاین روی نقطه‌ی شروع.\',\'نسخه‌ی انگلیسی برنامه: کلید زبان در تنظیمات؛ چیدمان همان راست‌به‌چپ می‌ماند. متن‌های بلند راهنما هنوز فارسی هستند.\',\'شماره‌ی نقاط هر نقشه از ۱ و استفاده‌ی دوباره از شماره‌های آزاد؛ لیبل و نقطه جدا (جابه‌جایی لیبل بدون نقطه، جابه‌جایی نقطه همراه لیبل با مختصات زنده)؛ همه‌ی سبک‌های لیبل قابل جابه‌جایی با لیدر و کادر و اندازه‌ی جدا؛ گروه، سبک لیبل و سبک نقطه در ویژگی‌ها (مطابق گروه)؛ سبک لیبل برای نقاط بدون گروه.\',\'درج مساحت در نقشه (متن فارسی و لاتین جدا)؛ اندازه‌گذاری سریع (یک ضلع یا همه‌ی ضلع‌ها)؛ حذف نشانگر شمال؛ تب‌های ثابت و مساوی؛ باز و بسته شدن نرم نوار کمکی؛ ضربدر گوشه‌ی کاشی نقشه‌های اخیر با پرسش پیش از حذف.\',\'صفحه‌کلید عددی داخلی با قفل طول یا زاویه (برای خط، پلی‌لاین، مستطیل، دایره، خط بی‌نهایت، جابه‌جایی و کپی)؛ صلیب آبی بالای انگشت؛ پلی‌لاین با کمان؛ نوار کمکی دو ردیفی با نگه‌داشتن ۰٫۵ ثانیه؛ خط‌های راهنمای افقی/قائم و تقاطع‌ها؛ عمود هنگام کشیدن رأس؛ نشانه‌ی گوشه‌ی اول مستطیل.','صفحه‌ی ورود بزرگ‌تر و ساخت صفحه‌ی خالی؛ فاصله و زاویه‌ی زنده؛ ورود عددی خط و پلی‌لاین؛ مستطیل؛ نوع زاویه در تنظیمات.','سبک لیبل با قالب‌های PENZD و مانند آن و ویرایشگر سه‌زبانه؛ کتابخانه‌ی سبک نقطه؛ توضیح و ارتفاع هنگام درج؛ تصحیح ارتفاع؛ ویژگی‌های مشترک چند نقطه؛ E و N به‌جای X و Y.','نوار پایین شناور و نام زبانه‌ها همیشه دیده می‌شود؛ مایل درست شد؛ ارتفاع کنار دایره‌ی موقعیت؛ شامل/به‌جز در دو کرکره؛ لایه‌های IDCAD؛ ویرایش شماره، ارتفاع و توضیح نقطه؛ فیلت بر اساس سمت لمس.','گروه‌های شرط‌دار (شامل و به‌جز با شماره و توضیح)، وارد کردن به گروه موجود یا تازه، خروجی متنی داخل هر گروه','سبک نقطه‌ی دو دسته‌ای (بعلاوه/ضربدر/ستاره با مربع/لوزی/دایره) و نسبت اندازه','پیکان شمال، جهت نگاه و ارتفاع از سطح دریا در مکان من','فیلت و پخ بین دو قسمت غیرمجاور یک پلی‌لاین؛ دکمه‌ی ✕ در مساحت با انتخاب شیء','دکمه‌ها بزرگ‌تر؛ کادر رنگ مربعی؛ ابزار نمایش مرز برنامه در «درباره»','زبانه‌ی «مختصات»: برداشت، درج، وارد کردن، گروه‌ها، جدول، ارتفاع، پروفیل، مکان من و سبک‌ها در یک جا','شماره‌ی نقطه در هر نقشه یکتا است؛ توضیح نقطه جدا و مشترک؛ قالب «شماره + توضیح»','سبک نقطه (شکل و اندازه‌ی نشانه) برای درج و هر گروه','برش و امتداد: حالت سریع و استاندارد دوباره در پنل','فیلت و پخ برای پلی‌لاین باز؛ مساحت با انتخاب شیء یا نقطه‌به‌نقطه','موقعیت من: میانگین‌گیری، فیلتر خطا و تصحیح روی نقطه‌ی معلوم','اصلاح ارور کمان، نوار زبانه‌ها و پایین ورقه‌ها','متن کاتب (خط کاتب) با کدگشایی درست و جهت درست نمایش داده می‌شود','لمس جای خالی انتخاب را برمی‌دارد؛ همه‌ی دکمه‌های پنل انتخاب در یک ردیف هم‌اندازه','نوار پیشرفت هنگام ذخیره؛ ارسال یا ذخیره‌ی نقشه از فهرست صفحه‌ی ورود','گروه‌بندی نقاط با نام، سبک نقطه و سبک مختصات؛ خروجی متنی گروه','درج نقاط حافظه روی نقشه، جدول با پیشوند و پسوند شماره','صفحه‌ی ورود: ده نقشه‌ی آخر به‌صورت فهرست زیر هم با نام کامل','زبانه‌ها با نام؛ با باز شدن یک زبانه نوار کوچک می‌شود و بعد از پایان یا لغو دستور برمی‌گردد','پیام کلیدها به شکل کپسول متحرک','دستگیره‌های آبی روی خط، پلی‌لاین و کمان؛ نگه‌داشتن: افزودن، حذف و جابه‌جایی رأس؛ تغییر شعاع کمان با دستگیره‌ی وسط','دکمه‌ی «ویژگی‌ها» در پنل پایین برای هر شیء انتخاب‌شده','علامت مرکز دایره و کمان با اندازه‌ی قابل تغییر','کادر و پس‌زمینه‌ی متن؛ تغییر اندازه‌ی متن با دستگیره','ارتفاع نقطه و پروفیل طولی از خط‌ها، منحنی‌ها و نقطه‌های دارای ارتفاع؛ درج پروفیل روی نقشه','وارد کردن نقطه از فایل متنی با سبک برچسب (شماره، ارتفاع، توضیح)','مکان من روی نقشه (UTM) و پیاده‌سازی تا نقطه‌ی هدف','ویرایش پلی‌لاین: الحاق، بستن، افزودن، حذف و جابه‌جایی رأس','قرینه، آرایه (مستطیلی و قطبی)، کشش و تطبیق ویژگی','دایمنشن شعاع، قطر و زاویه؛ انتخاب سریع و مجموع طول','چرخش و مقیاس با اهرم زنده و پیش‌نمایش؛ انتخاب داخل خود دستور','متن آزاد با کادر و صفحه‌کلید (فارسی و English)؛ نوشته‌های کاتب با فونت خطی درست خوانده می‌شوند','دکمه‌های پنل با نماد؛ کرکره‌ی کلیدهای اسنپ و عمود در گوشه‌ی بالا-چپ؛ ویژگی‌ها بی‌نیاز از تأیید','اصلاح منفجر کردن کمان، اکستند تا ضلع خود پلی‌لاین و نوار پایین صفحه']
+const NEWS=['نسخه‌ی ۳٫۲: ورتکس آبی لیبل (فقط هنگام انتخاب؛ کشیدن = جابه‌جایی لیبل با خط راهنمای فلش‌دار، نگه‌داشتن = بازنشانی یا حرکت)؛ ورتکس‌های آبی مرکز و شعاع دایره؛ ورتکس آبی اندازه‌گذاری؛ ویژگی‌های متن (متن، سبک، رنگ کادر و پس‌زمینه) و سبک اندازه‌گذاری؛ هم‌خصوصیت‌سازی بین متن‌ها و بین اندازه‌گذاری‌ها.\',\'نسخه‌ی ۳٫۱: صفحه‌ی ورود با کاشی‌های ثابت؛ کلید زبان فقط در تنظیمات؛ پنجره‌ها هم‌عرض صفحه؛ خروج خودکار از مستطیل و اندازه‌گذاری سریع؛ خروجی متنی نقاط با قالب‌های PNEZD، PENZD و… و جداکننده‌ی دلخواه در یک فایل؛ متن مساحت در مرکز شکل؛ بستن خودکار پلی‌لاین روی نقطه‌ی شروع.\',\'نسخه‌ی انگلیسی برنامه: کلید زبان در تنظیمات؛ چیدمان همان راست‌به‌چپ می‌ماند. متن‌های بلند راهنما هنوز فارسی هستند.\',\'شماره‌ی نقاط هر نقشه از ۱ و استفاده‌ی دوباره از شماره‌های آزاد؛ لیبل و نقطه جدا (جابه‌جایی لیبل بدون نقطه، جابه‌جایی نقطه همراه لیبل با مختصات زنده)؛ همه‌ی سبک‌های لیبل قابل جابه‌جایی با لیدر و کادر و اندازه‌ی جدا؛ گروه، سبک لیبل و سبک نقطه در ویژگی‌ها (مطابق گروه)؛ سبک لیبل برای نقاط بدون گروه.\',\'درج مساحت در نقشه (متن فارسی و لاتین جدا)؛ اندازه‌گذاری سریع (یک ضلع یا همه‌ی ضلع‌ها)؛ حذف نشانگر شمال؛ تب‌های ثابت و مساوی؛ باز و بسته شدن نرم نوار کمکی؛ ضربدر گوشه‌ی کاشی نقشه‌های اخیر با پرسش پیش از حذف.\',\'صفحه‌کلید عددی داخلی با قفل طول یا زاویه (برای خط، پلی‌لاین، مستطیل، دایره، خط بی‌نهایت، جابه‌جایی و کپی)؛ صلیب آبی بالای انگشت؛ پلی‌لاین با کمان؛ نوار کمکی دو ردیفی با نگه‌داشتن ۰٫۵ ثانیه؛ خط‌های راهنمای افقی/قائم و تقاطع‌ها؛ عمود هنگام کشیدن رأس؛ نشانه‌ی گوشه‌ی اول مستطیل.','صفحه‌ی ورود بزرگ‌تر و ساخت صفحه‌ی خالی؛ فاصله و زاویه‌ی زنده؛ ورود عددی خط و پلی‌لاین؛ مستطیل؛ نوع زاویه در تنظیمات.','سبک لیبل با قالب‌های PENZD و مانند آن و ویرایشگر سه‌زبانه؛ کتابخانه‌ی سبک نقطه؛ توضیح و ارتفاع هنگام درج؛ تصحیح ارتفاع؛ ویژگی‌های مشترک چند نقطه؛ E و N به‌جای X و Y.','نوار پایین شناور و نام زبانه‌ها همیشه دیده می‌شود؛ مایل درست شد؛ ارتفاع کنار دایره‌ی موقعیت؛ شامل/به‌جز در دو کرکره؛ لایه‌های IDCAD؛ ویرایش شماره، ارتفاع و توضیح نقطه؛ فیلت بر اساس سمت لمس.','گروه‌های شرط‌دار (شامل و به‌جز با شماره و توضیح)، وارد کردن به گروه موجود یا تازه، خروجی متنی داخل هر گروه','سبک نقطه‌ی دو دسته‌ای (بعلاوه/ضربدر/ستاره با مربع/لوزی/دایره) و نسبت اندازه','پیکان شمال، جهت نگاه و ارتفاع از سطح دریا در مکان من','فیلت و پخ بین دو قسمت غیرمجاور یک پلی‌لاین؛ دکمه‌ی ✕ در مساحت با انتخاب شیء','دکمه‌ها بزرگ‌تر؛ کادر رنگ مربعی؛ ابزار نمایش مرز برنامه در «درباره»','زبانه‌ی «مختصات»: برداشت، درج، وارد کردن، گروه‌ها، جدول، ارتفاع، پروفیل، مکان من و سبک‌ها در یک جا','شماره‌ی نقطه در هر نقشه یکتا است؛ توضیح نقطه جدا و مشترک؛ قالب «شماره + توضیح»','سبک نقطه (شکل و اندازه‌ی نشانه) برای درج و هر گروه','برش و امتداد: حالت سریع و استاندارد دوباره در پنل','فیلت و پخ برای پلی‌لاین باز؛ مساحت با انتخاب شیء یا نقطه‌به‌نقطه','موقعیت من: میانگین‌گیری، فیلتر خطا و تصحیح روی نقطه‌ی معلوم','اصلاح ارور کمان، نوار زبانه‌ها و پایین ورقه‌ها','متن کاتب (خط کاتب) با کدگشایی درست و جهت درست نمایش داده می‌شود','لمس جای خالی انتخاب را برمی‌دارد؛ همه‌ی دکمه‌های پنل انتخاب در یک ردیف هم‌اندازه','نوار پیشرفت هنگام ذخیره؛ ارسال یا ذخیره‌ی نقشه از فهرست صفحه‌ی ورود','گروه‌بندی نقاط با نام، سبک نقطه و سبک مختصات؛ خروجی متنی گروه','درج نقاط حافظه روی نقشه، جدول با پیشوند و پسوند شماره','صفحه‌ی ورود: ده نقشه‌ی آخر به‌صورت فهرست زیر هم با نام کامل','زبانه‌ها با نام؛ با باز شدن یک زبانه نوار کوچک می‌شود و بعد از پایان یا لغو دستور برمی‌گردد','پیام کلیدها به شکل کپسول متحرک','دستگیره‌های آبی روی خط، پلی‌لاین و کمان؛ نگه‌داشتن: افزودن، حذف و جابه‌جایی رأس؛ تغییر شعاع کمان با دستگیره‌ی وسط','دکمه‌ی «ویژگی‌ها» در پنل پایین برای هر شیء انتخاب‌شده','علامت مرکز دایره و کمان با اندازه‌ی قابل تغییر','کادر و پس‌زمینه‌ی متن؛ تغییر اندازه‌ی متن با دستگیره','ارتفاع نقطه و پروفیل طولی از خط‌ها، منحنی‌ها و نقطه‌های دارای ارتفاع؛ درج پروفیل روی نقشه','وارد کردن نقطه از فایل متنی با سبک برچسب (شماره، ارتفاع، توضیح)','مکان من روی نقشه (UTM) و پیاده‌سازی تا نقطه‌ی هدف','ویرایش پلی‌لاین: الحاق، بستن، افزودن، حذف و جابه‌جایی رأس','قرینه، آرایه (مستطیلی و قطبی)، کشش و تطبیق ویژگی','دایمنشن شعاع، قطر و زاویه؛ انتخاب سریع و مجموع طول','چرخش و مقیاس با اهرم زنده و پیش‌نمایش؛ انتخاب داخل خود دستور','متن آزاد با کادر و صفحه‌کلید (فارسی و English)؛ نوشته‌های کاتب با فونت خطی درست خوانده می‌شوند','دکمه‌های پنل با نماد؛ کرکره‌ی کلیدهای اسنپ و عمود در گوشه‌ی بالا-چپ؛ ویژگی‌ها بی‌نیاز از تأیید','اصلاح منفجر کردن کمان، اکستند تا ضلع خود پلی‌لاین و نوار پایین صفحه']
 
 /* ---- متن ---- */
 function paintText(t,s,sx,sy,col,halo){
@@ -1060,7 +1060,7 @@ function paintText(t,s,sx,sy,col,halo){
   if((wantBg||wantFr)&&px>=3){let mw=0;for(const l of lines)mw=Math.max(mw,g.measureText(l).width);
     const pd=px*(t.fr&&t.fr.pad>=0?t.fr.pad:0.16),x0=t.ah==='center'?-mw/2:t.ah==='right'?-mw:0,a0=t.av==='middle'?px*0.62:t.av==='bottom'?px*1.0:px*0.88,ry=off-a0-pd*0.4,rh=(n-1)*lh+px*1.2+pd*0.8;
     const rr=(t.fr&&t.fr.shape==='round')?Math.min(rh/2,px*0.45):0,rp=()=>{g.beginPath();if(rr>0&&g.roundRect)g.roundRect(x0-pd,ry,mw+pd*2,rh,rr);else g.rect(x0-pd,ry,mw+pd*2,rh)};
-    if(wantBg){g.fillStyle=S.dark?'rgba(11,13,16,.92)':'rgba(255,255,255,.94)';rp();g.fill()}
+    if(wantBg){g.fillStyle=(t.fr&&t.fr.bgc)||(S.dark?'rgba(11,13,16,.92)':'rgba(255,255,255,.94)');rp();g.fill()}
     if(wantFr){g.strokeStyle=dispCol(t.fr.col);g.lineWidth=Math.max(1,px*0.07);rp();g.stroke()}
     g.fillStyle=col}
   if(RN){g.textAlign='left';try{g.direction='ltr'}catch(_){}
@@ -2843,9 +2843,9 @@ NEWT.str={pts:1,
 /* ---- تطبیق ویژگی ---- */
 const MAT={src:null};
 NEWT.mat={tap(x,y){const o=pickEntity(x,y);if(!o){flash('شیئی پیدا نشد');return}
-    if(o.ann){flash('برچسب و دایمنشن پشتیبانی نمی‌شود');return}
+    if(o.ann){matAnn2(o);return}
     if(!MAT.src){MAT.src=o;sel=o;flash('منبع انتخاب شد؛ حالا روی شیءهای مقصد ضربه بزنید');renderPanel();req();return}
-    if(o===MAT.src)return;const S1=MAT.src,like={col:S1.col,lc:S1.lc|0,L:S1.L};let np;
+    if(o===MAT.src)return;if(MAT.src.ann){flash('منبع و مقصد هم‌نوع نیستند');return}const S1=MAT.src,like={col:S1.col,lc:S1.lc|0,L:S1.L};let np;
     if(o.s!==undefined){np=addUserText(o.x,o.y,o.z,o.h,o.s,{rot:o.rot,col:S1.col,ah:o.ah,av:o.av,f:o.f,xs:o.xs});np.b=o.b;if(o.shx)np.shx=o.shx;np.L=S1.L}
     else{const J=Object.assign({},o.info);delete J.mine;np=mkLike(like,o.pts.slice(),o.closed,o.info.type,J,o._sn?o._sn.map(z=>z.slice()):[])}
     applyEdit([o],[np],'ویژگی‌ها منتقل شد');sel=MAT.src;req()},
@@ -3254,7 +3254,7 @@ function gripMenu(dg){
     if(W.length>(closed?3:2))add('rm','حذف رأس',()=>{warnArc(o);W.splice(g.i,1);applyEdit([o],[mkPoly(o,W,closed)],'رأس حذف شد')});
     if(closed||g.i<W.length-1)add('ad','افزودن رأس بعد از این',()=>{const A=W[g.i],B=W[(g.i+1)%W.length];warnArc(o);W.splice(g.i+1,0,[(A[0]+B[0])/2,(A[1]+B[1])/2,(A[2]+B[2])/2]);applyEdit([o],[mkPoly(o,W,closed)],'رأس اضافه شد')})}
   else if(g.k==='sm'){add('ad','افزودن رأس همین‌جا',()=>gripApply(o,g,{x:g.x,y:g.y,z:null}));add('mv','افزودن رأس در محل دیگر',startMove)}
-  else add('mv',g.k==='am'?'جابه‌جایی (تغییر شعاع کمان)':'جابه‌جایی نقطه‌ی کمان',startMove);
+  else add('mv',g.k==='cc'?'جابه‌جایی مرکز دایره':g.k==='cr'?'تغییر شعاع دایره':g.k==='am'?'جابه‌جایی (تغییر شعاع کمان)':'جابه‌جایی نقطه‌ی کمان',startMove);
   h+='</div>';openSheet(h);
   acts.forEach(([id,fn])=>{$('gm_'+id).onclick=()=>{$('sheet').style.display='none';fn()}})}
 {const _tg2=textGrab;textGrab=function(p){
@@ -3291,7 +3291,7 @@ function txHandle(T){const t=T.objs&&T.objs.find(q=>q.s!==undefined);if(!t)retur
     else{g.fillStyle='#3ea6ff';g.strokeStyle='#fff';g.lineWidth=1.5;g.beginPath();g.rect(x-6,y-6,12,12);g.fill();g.stroke()}}
   const d=dragT;
   if(d&&d.k==='grip'&&d.mv&&d.cur&&d.o===o){g.strokeStyle='#ffd23f';g.lineWidth=2;g.setLineDash([6,4]);
-    if(d.g.k[0]==='a'){const R=garc3(o,d.g.k,d.cur);if(R){const [cx,cy]=w2s(R.ux,R.uy);g.beginPath();g.arc(cx,cy,R.r*view.s,-R.st,-(R.st+R.sw),true);g.stroke()}}
+    if(d.g.k[0]==='c'){const I=o.info,[cx,cy]=w2s(d.g.k==='cc'?d.cur.x:I.c[0],d.g.k==='cc'?d.cur.y:I.c[1]),rr=d.g.k==='cc'?I.r:Math.hypot(d.cur.x-I.c[0],d.cur.y-I.c[1]);g.beginPath();g.arc(cx,cy,rr*view.s,0,7);g.stroke()}else if(d.g.k[0]==='a'){const R=garc3(o,d.g.k,d.cur);if(R){const [cx,cy]=w2s(R.ux,R.uy);g.beginPath();g.arc(cx,cy,R.r*view.s,-R.st,-(R.st+R.sw),true);g.stroke()}}
     else{const {W,closed}=plyData(o),V=W.map(v=>[v[0],v[1]]);if(d.g.k==='v')V[d.g.i]=[d.cur.x,d.cur.y];else V.splice(d.g.i+1,0,[d.cur.x,d.cur.y]);
       g.beginPath();V.forEach((v,i)=>{const [x,y]=w2s(v[0],v[1]);i?g.lineTo(x,y):g.moveTo(x,y)});if(closed)g.closePath();g.stroke()}
     const [x,y]=w2s(d.cur.x,d.cur.y);g.setLineDash([]);g.fillStyle='#ffd23f';g.beginPath();g.rect(x-7,y-7,14,14);g.fill()}
@@ -4443,6 +4443,73 @@ $('sheetBox').addEventListener('click',e=>{const b=e.target.closest('button[data
   if(k==='exp0')return openPtsExport('');
   const box=b.closest('details'),nm=box&&box.querySelector('[data-f="name"]');openPtsExport(nm?nm.value.trim():'*')},true);
 {const _og=openGroups;openGroups=function(){_og();const a=$('gApply');if(a&&a.parentNode&&!$('gXp')){const d=document.createElement('div');d.className='btns';d.innerHTML='<button id="gXp">خروجی متنی نقاط</button>';a.parentNode.parentNode.insertBefore(d,a.parentNode);d.firstChild.onclick=()=>openPtsExport('*')}}}
+
+/* ===== نسخه‌ی ۳٫۲: ورتکس آبی لیبل، دایره، ویژگی‌ها ===== */
+ANK.push('ds','s','ts');
+/* ---- دایره: ورتکس آبی مرکز و چهار نقطه‌ی شعاع ---- */
+{const _g=gripsOf;gripsOf=function(o){
+  if(o&&!o.del&&!o.ann&&o.s===undefined&&o.info&&o.info.type==='CIRCLE'&&o.info.c&&o.info.r>0){const c=o.info.c,r=o.info.r;
+    return [{k:'cc',x:c[0],y:c[1]},{k:'cr',q:0,x:c[0]+r,y:c[1]},{k:'cr',q:1,x:c[0],y:c[1]+r},{k:'cr',q:2,x:c[0]-r,y:c[1]},{k:'cr',q:3,x:c[0],y:c[1]-r}]}
+  return _g(o)}}
+{const _ga=gripApply;gripApply=function(o,g0,pt){
+  if(g0.k==='cc'||g0.k==='cr'){const I=o.info,c=I.c;let cx=c[0],cy=c[1],r=I.r;if(g0.k==='cc'){cx=pt.x;cy=pt.y}else r=Math.hypot(pt.x-cx,pt.y-cy);
+    if(!(r>0))return flash('شعاع باید بزرگ‌تر از صفر باشد');applyEdit([o],[mkCircle(o,cx,cy,r,c[2]||0)],g0.k==='cc'?'مرکز دایره جابه‌جا شد':'شعاع دایره تغییر کرد');return}
+  _ga(o,g0,pt)}}
+/* ---- لیبل: ورتکس آبی هنگام انتخاب ---- */
+const LM={a:null};
+const lblPos=A=>A.tp?{x:A.tp.x,y:A.tp.y}:lblAnchor(A);
+function selCoordAnns(){const seen=new Set(),r=[];for(const o of selSet){const A=o.ann;if(A&&A.kind==='coord'&&!A.del&&!seen.has(A)){seen.add(A);r.push(A)}}return r}
+{const _tg=textGrab;textGrab=function(p){
+  if(tool==='sel'&&S.mode!=='view'&&DB&&!XPC){for(const A of selCoordAnns()){const q=lblPos(A),[a,b]=w2s(q.x,q.y);
+    if(Math.hypot(a-p.x,b-p.y)<26){P0=p;let nw=0;if(!A.tp){const an=lblAnchor(A);A.tp={x:an.x-csH(A)*.3,y:A.pt.y+csH(A)*.3};A._nw=1;nw=1}
+      return nw?{k:'ann',a:A,nw:1,hnd:1,sx:p.x,sy:p.y}:{k:'ann',a:A,hnd:1,sx:p.x,sy:p.y}}}}
+  return _tg(p)}}
+{const _sd=startDrag;startDrag=function(dg){_sd(dg);if(dg.hnd)dg.tm=setTimeout(()=>{if(dragT===dg&&!dg.mv){dg.hold=true;lblMenu(dg.a)}},500)}}
+{const _md=moveDrag;moveDrag=function(p){const d=dragT;
+  if(d&&d.hnd){if(d.hold)return;if(!d.mv){if(Math.hypot(p.x-d.sx,p.y-d.sy)<9)return;d.mv=true;clearTimeout(d.tm)}}
+  _md(p)}}
+{const _ed=endDrag;endDrag=function(ok){const d=dragT;
+  if(d&&d.hnd&&(d.hold||!d.mv)){clearTimeout(d.tm);cancelDrag();renderPanel();req();return}
+  _ed(ok)}}
+function lblMenu(A){openSheet('<h3>لیبل نقطه</h3><div class="btns" style="flex-direction:column"><button id="lmR">بازنشانی موقعیت لیبل</button><button id="lmM">حرکت دادن لیبل</button></div>');
+  $('lmR').onclick=()=>{$('sheet').style.display='none';if(!A.tp){flash('لیبل در جای خودش است');return}annEdit(A,x=>{delete x.tp;delete x.cp});flash('موقعیت لیبل بازنشانی شد','on')};
+  $('lmM').onclick=()=>{$('sheet').style.display='none';LM.a=A;flash('محل تازه‌ی لیبل را روی نقشه بزنید')}}
+{const _ot=onTap;onTap=function(x,y){if(LM.a&&tool==='sel'&&DB){const A=LM.a;LM.a=null;const w=s2w(x,y);annEdit(A,m=>{m.tp={x:w[0],y:w[1]}});return}_ot(x,y)}}
+{const _s=setTool;setTool=function(t){LM.a=null;_s(t)}}
+{const _oe=overlayExtra;overlayExtra=function(a,b,c){_oe(a,b,c);
+  if(tool!=='sel'||S.mode==='view'||XPC||!DB)return;
+  const sq=(x,y)=>{g.fillStyle='#3ea6ff';g.strokeStyle='#fff';g.lineWidth=1.5;g.beginPath();g.rect(x-6,y-6,12,12);g.fill();g.stroke()};
+  g.save();
+  for(const A of selCoordAnns()){const q=lblPos(A),[x,y]=w2s(q.x,q.y);sq(x,y)}
+  const seen=new Set();for(const o of selSet){const A=o.ann;if(A&&A.kind==='dim'&&!A.del&&!seen.has(A)){seen.add(A);for(const P of A.pts){const [x,y]=w2s(P.x,P.y);sq(x,y)}}}
+  g.restore()}}
+/* ---- متن: کادر با رنگ دلخواه ---- */
+function txFr(a){const f=a.fr;return f&&(f.shape!=='none'||f.bg)?{col:f.col!=null?f.col:0xffa500,shape:f.shape==='round'?'round':'rect',bg:!!f.bg,bgc:f.bgc||null,nob:f.shape==='none'}:null}
+/* ---- ویژگی‌های متن و اندازه‌گذاری ---- */
+const hex6=n=>'#'+(Number(n)>>>0).toString(16).padStart(6,'0').slice(-6);
+{const _ap=annProps;annProps=function(a){let h=_ap(a);
+  if(a.kind==='text'){const tso={};TS.forEach(t=>tso[t.id]=t.name);
+    h+=`<div class="fl keep"><label for="pb_s">متن</label><input type="text" id="pb_s" value="${esc(String(a.s))}"></div>
+    <div class="fl keep"><label for="pb_ts">سبک متن (قلم)</label><select id="pb_ts">${opts(tso,a.ts)}</select></div>
+    <div class="fl keep"><label for="pb_fc">رنگ کادر</label><input type="color" id="pb_fc" value="${hex6(a.fr&&a.fr.col!=null?a.fr.col:0xffa500)}"></div>
+    <div class="fl keep"><label for="pb_bc">رنگ پس‌زمینه</label><input type="color" id="pb_bc" value="${(a.fr&&a.fr.bgc)||(S.dark?'#0b0d10':'#ffffff')}"></div>`}
+  else if(a.kind==='dim'){const dso={};DSL.forEach(d=>dso[d.id]=d.name);
+    h+=`<div class="fl keep"><label for="pb_ds">سبک اندازه‌گذاری</label><select id="pb_ds">${opts(dso,a.ds)}</select></div>`+btns([['ed:dsopen','ویرایش سبک‌های اندازه‌گذاری']])}
+  return h}}
+NACT.dsopen=()=>{const a=selOne();if(a&&a.kind==='dim'){const i=DSL.findIndex(d=>d.id===a.ds);if(i>=0)dsi=i}openDS()};
+$('panel').addEventListener('change',e=>{const id=e.target.id;if(!id||id.slice(0,3)!=='pb_')return;const a=selOne();if(!a||!a.isAnn)return;const v=e.target.value;
+  annEdit(a,x=>{
+    if(id==='pb_s'){if(v.trim())x.s=v}else if(id==='pb_ts')x.ts=v;else if(id==='pb_ds')x.ds=v;
+    else if(id==='pb_fc'){x.fr=Object.assign({shape:'none',bg:false},x.fr||{});x.fr.col=parseInt(v.slice(1),16);if(x.fr.shape==='none')x.fr.shape='rect'}
+    else if(id==='pb_bc'){x.fr=Object.assign({shape:'none',bg:false},x.fr||{});x.fr.bgc=v;x.fr.bg=true}});
+  PO.open=true;renderPanel();req()});
+/* هم‌خصوصیت‌سازی بین متن‌ها و اندازه‌گذاری‌ها */
+function matAnn2(o){const A=o.ann;
+  if(!MAT.src){MAT.src=o;sel=o;flash('منبع انتخاب شد؛ حالا روی مقصدهای هم‌نوع ضربه بزنید');renderPanel();req();return}
+  if(o===MAT.src||A===MAT.src.ann)return;const S1=MAT.src.ann;
+  if(!S1||S1.kind!==A.kind||(A.kind!=='text'&&A.kind!=='dim')){flash('منبع و مقصد هم‌نوع نیستند');return}
+  annDef(A);annDef(S1);
+  annEdit(A,x=>{if(x.kind==='dim')x.ds=S1.ds;else{x.ts=S1.ts;x.hh=S1.hh;x.fr=Object.assign({},S1.fr)}});flash('ویژگی‌ها منتقل شد','on');sel=MAT.src;req()}
 
 buildTools();syncChips();loadFonts();$('ver').textContent='v'+APP_VER;applyHeaderIcons();showWelcome();
 (async()=>{try{const k=localStorage.getItem('mv_resume');if(k){localStorage.removeItem('mv_resume');await loadSaved(k,'r:');isDirty=true;setDirtyUI()}}catch(_){}refreshSaved();showNews()})();
