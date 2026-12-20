@@ -360,11 +360,11 @@ function deBoor(deg,knots,ctrl){
   return out;}
 
 function parseDXF(text){
-  const Ls=text.split(/\r\n|\r|\n/);
   const codes=[],vals=[];
-  for(let i=0;i+1<Ls.length;){
-    if(!/^\s*-?\d+\s*$/.test(Ls[i])){i++;continue}
-    codes.push(parseInt(Ls[i],10));vals.push(Ls[i+1]);i+=2;}
+  {const TL=text.length;let pos=0;const nl=()=>{let e=pos;while(e<TL){const c=text.charCodeAt(e);if(c===10||c===13)break;e++}const s=text.substring(pos,e);if(e<TL){if(text.charCodeAt(e)===13&&text.charCodeAt(e+1)===10)e++;e++}pos=e;return s};
+  const isInt=s=>{let a=0,b=s.length;while(a<b&&s.charCodeAt(a)<=32)a++;while(b>a&&s.charCodeAt(b-1)<=32)b--;if(a>=b)return false;let k=a;if(s.charCodeAt(k)===45)k++;if(k>=b)return false;for(;k<b;k++){const c=s.charCodeAt(k);if(c<48||c>57)return false}return true};
+  let cur=pos<TL?nl():null;
+  while(cur!==null&&pos<=TL){if(!isInt(cur)){if(pos>=TL)break;cur=nl();continue}if(pos>=TL)break;const v=nl();codes.push(parseInt(cur,10));vals.push(v);if(pos>=TL)break;cur=nl()}}
   const N=codes.length;
   const items={TABLES:[],BLOCKS:[],ENTITIES:[]};let curSec=null,units=0,i=0;
   while(i<N){
@@ -544,7 +544,7 @@ const $=id=>document.getElementById(id);
 const cv=$('cv');let g=cv.getContext('2d');
 let W=0,H=0,dpr=1,DB=null,fileName='—';
 const view={cx:0,cy:0,s:1};
-const APP_VER='3.24.0';
+const APP_VER='3.25.0';
 const S={dec:3,snap:true,snapE:true,snapM:true,snapC:true,dark:true,ortho:false,lw:false,font:'naz',lat:'sans',ptxt:'normal',minTxt:0,mode:'edit',dlm:'auto',dom:'auto',pmin:false,idq:true,cbg:true,lps:'m',lpz:6,snapPt:true,snapP:true,snapX:true,snapQ:true,snapN:false,cint:1,showDef:false,showPts:true,txm:'real',txf:11,rep:false,ask:true,dcol:0xffa500,imm:true,auto:true,autoSec:30};
 const FONTS={naz:'نازنین',nazb:'نازنین پررنگ',titr:'تیتر',lotus:'لوتوس',zar:'زر',yagut:'یاقوت',mitra:'میترا',traffic:'ترافیک',calibri:'کالیبری (لاتین)',sys:'فونت سیستم'};
 const LATS={sans:'بدون سر (ساده)',serif:'سریف (کتابی)',mono:'هم‌عرض',cur:'دست‌نویس',cal:'کالیبری'};const LATF={cal:"'F_calibri',Calibri,Carlito,Tahoma,sans-serif",sans:"Tahoma,'DejaVu Sans',Arial,sans-serif",serif:"Georgia,'Times New Roman','DejaVu Serif',serif",mono:"Menlo,Consolas,'Courier New',monospace",cur:"'Snell Roundhand','Comic Sans MS',cursive"};
@@ -1516,7 +1516,8 @@ async function saveProject(manual){
 async function saveResume(){if(!DB||!DB.srcText)return false;const rec=projRec();await idb.put('r:'+rec.id,rec);try{localStorage.setItem('mv_resume',rec.id)}catch(_){}return true}
 async function loadSaved(name,key){
   const rec=await idb.get((key||'p:')+name);if(!rec){flash('فایل ذخیره‌شده پیدا نشد');return}
-  const D=parseDXF(rec.text);D.srcText=rec.text;setDB(D,rec.name);if(rec.id)DB.pid=rec.id;else DB.legacyKey=name;
+  let _rt=rec.text;if(_rt&&typeof _rt!=='string'&&_rt.text)_rt=await _rt.text();rec.text=null;
+  const D=parseDXF(_rt);D.srcText=_rt;_rt=null;setDB(D,rec.name);if(rec.id)DB.pid=rec.id;else DB.legacyKey=name;
   for(const i of rec.delP)if(DB.prims[i])DB.prims[i].del=true;for(const i of rec.delT)if(DB.texts[i])DB.texts[i].del=true;
   for(const [n,on] of rec.layers){const L=DB.layers.find(x=>x.name===n);if(L)L.on=on}
   for(const u of rec.user){const Ly=u.ln?DB.layers.find(x=>x.name===u.ln):null;const p=addUserPrim(u.f,u.c,u.t,u.i,u.sn,u.col,u.lc,Ly||undefined);p._sn=u.sn}
@@ -5551,6 +5552,13 @@ function openErrReport(prev){const txt=errReportText({prev});let mail='';try{mai
 document.addEventListener('click',e=>{if(e.target&&e.target.id==='erRep')openErrReport(null)});
 setTimeout(()=>{const p=ELOG.prev;if(p&&p.st==='active'&&Date.now()-p.t<12*3600e3){try{openErrReport(p)}catch(_){}}},2500);
 {const st=document.createElement('style');st.textContent='.pbt.kbl{width:auto!important;min-width:0;padding:0 11px!important;gap:5px;font-size:12px;display:inline-flex;align-items:center;white-space:nowrap}.pbt.kbl svg{flex:0 0 auto}';document.head.appendChild(st)}
+
+/* v3.25: متن بزرگ DXF بیرون از حافظه‌ی جاوااسکریپت (Blob) */
+{const _sd=setDB;setDB=function(d,name){
+  const r=_sd.apply(this,arguments);
+  try{if(DB&&typeof DB.srcText==='string'&&DB.srcText.length>6e6){const b=new Blob([DB.srcText]);b.length=DB.srcText.length;DB.srcBlob=b;DB.srcText='#big'}}catch(_){}
+  return r}}
+{const _pr=projRec;projRec=function(){const r=_pr.apply(this,arguments);if(DB&&DB.srcBlob)r.text=DB.srcBlob;return r}}
 
 buildTools();syncChips();loadFonts();$('ver').textContent='v'+APP_VER;applyHeaderIcons();showWelcome();
 (async()=>{try{const k=localStorage.getItem('mv_resume');if(k){localStorage.removeItem('mv_resume');await loadSaved(k,'r:');isDirty=true;setDirtyUI()}}catch(_){}refreshSaved();showNews()})();
