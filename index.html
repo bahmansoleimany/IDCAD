@@ -2397,8 +2397,8 @@ setTimeout(async()=>{try{
   const k=localStorage.getItem('mv_crash');if(!k||localStorage.getItem('mv_resume')||DB)return;
   const rec=await idb.get('r:'+k);if(!rec){localStorage.removeItem('mv_crash');return}
   rcCard(`<h3>کار ذخیره‌نشده پیدا شد</h3><div class="sn">برنامه بسته شده بود و تغییرات «${esc(rec.name)}» ذخیره‌ی نهایی نشده بود (${new Date(rec.t).toLocaleString('fa-IR')}). بازیابی شود؟</div><div class="btns"><button class="pri" id="rcYes">بازیابی</button><button id="rcNo">نادیده بگیر</button></div>`);
-  $('rcYes').onclick=async()=>{$('rcCard').remove();try{await loadSaved(k,'r:');isDirty=true;setDirtyUI();localStorage.removeItem('mv_crash')}catch(e){msg('خطا',String(e&&e.message||e))}};
-  $('rcNo').onclick=()=>{$('rcCard').remove();try{localStorage.removeItem('mv_crash');idb.del('r:'+k)}catch(_){}}
+  $('rcYes').onclick=async()=>{rcDone();try{await loadSaved(k,'r:');isDirty=true;setDirtyUI();localStorage.removeItem('mv_crash')}catch(e){msg('خطا',String(e&&e.message||e))}};
+  $('rcNo').onclick=()=>{rcDone();try{localStorage.removeItem('mv_crash');idb.del('r:'+k)}catch(_){}}
 }catch(_){}},900);
 /* ---- پشتیبان‌گیری ---- */
 idb.all=async function(prefix){const d=await this.open();return new Promise((res,rej)=>{const r=d.transaction('proj').objectStore('proj').getAll(IDBKeyRange.bound(prefix,prefix+'￿'));r.onsuccess=()=>res(r.result||[]);r.onerror=()=>rej(r.error)})};
@@ -2578,7 +2578,8 @@ function propEdit(){
     else if(P.length===4&&!o.closed&&!I.xl&&!I.ex){const dx=P[2]-P[0],dy=P[3]-P[1];
       h+=peNum('pe_x1','X۱',P[0])+peNum('pe_y1','Y۱',P[1])+peNum('pe_x2','X۲',P[2])+peNum('pe_y2','Y۲',P[3])+peNum('pe_len','طول',Math.hypot(dx,dy))+peNum('pe_ang','زاویه (درجه)',Math.atan2(dy,dx)*180/Math.PI)}
     else if(!I.xl&&!I.ex&&!I.arcs&&P.length>=6&&P.length<=240){
-      {const ZZ=I.zs||I.z||[],f6=v=>+(+v||0).toFixed(6);h+='</div><div class="sn">رأس‌ها (E ،N ،Z) — با ضربه روی هر ردیف همان رأس روی نقشه رنگی می‌شود</div><div class="pvl">';
+      if(!document.body.classList.contains('pc')){h+='</div><div class="sn">رأس‌ها (X و Y)</div><div class="pegrid">';
+      for(let i=0;i<P.length/2;i++)h+=peNum('pe_vx'+i,'E'+(i+1),P[i*2])+peNum('pe_vy'+i,'N'+(i+1),P[i*2+1])}else{const ZZ=I.zs||I.z||[],f6=v=>+(+v||0).toFixed(6);h+='</div><div class="sn">رأس‌ها (E ،N ،Z) — با ضربه روی هر ردیف همان رأس روی نقشه رنگی می‌شود</div><div class="pvl">';
       for(let i=0;i<P.length/2;i++)h+=`<div class="pvr" data-vi="${i}"><b>${i+1}</b><input type="number" id="pe_vx${i}" inputmode="decimal" step="any" value="${f6(P[i*2])}" data-o="${f6(P[i*2])}"><input type="number" id="pe_vy${i}" inputmode="decimal" step="any" value="${f6(P[i*2+1])}" data-o="${f6(P[i*2+1])}"><input type="number" id="pe_vz${i}" inputmode="decimal" step="any" value="${f6(ZZ[i])}" data-o="${f6(ZZ[i])}"></div>`;
       h+='</div><div class="pegrid">'}}
     else{h+='</div><div class="sn">برای این نوع شیء فقط رنگ، ضخامت و لایه قابل ویرایش است.</div><div class="pegrid">'}
@@ -4585,7 +4586,7 @@ try{Object.assign(BAR,JSON.parse(localStorage.getItem('idcad_bar')||'{}'))}catch
 if(!BAR.m312){BAR.start='shut';BAR.m312=1;try{localStorage.setItem('idcad_bar',JSON.stringify(BAR))}catch(_){}}
 const saveBar=()=>{try{localStorage.setItem('idcad_bar',JSON.stringify(BAR))}catch(_){}};
 {const st=document.createElement('style');st.id='barCss';document.head.appendChild(st)}
-function barCss(){const w=34+BAR.cols*42,c0=$('chips'),n=c0?c0.querySelectorAll('button:not(.tog):not(.bhid)').length:12,rows=Math.max(1,Math.ceil(n/BAR.cols)),sw=Math.max(9,Math.round(26-1.2*rows));
+function barCss(){const w=34+BAR.cols*42,c0=$('chips'),n=c0?c0.querySelectorAll('button:not(.tog):not(.bhid)').length:12,rows=Math.max(1,Math.ceil(n/BAR.cols)),sw=Math.max(9,Math.round((document.body.classList.contains('pc')?26:17)-1.2*rows));
  const hx=BAR.col.replace('#',''),lum=(parseInt(hx.slice(0,2),16)*.299+parseInt(hx.slice(2,4),16)*.587+parseInt(hx.slice(4,6),16)*.114),bt=lum>150?'#0b0d10':'#fff';
  $('barCss').textContent=`
 #chips#chips#chips{left:0!important;top:8px!important;right:auto!important;bottom:auto!important;direction:ltr;width:fit-content;min-width:60px;max-width:min(${w}px,80vw)!important;box-sizing:border-box;padding:8px ${sw+8}px 8px 8px;gap:6px;flex-wrap:wrap!important;overflow:visible!important;clip-path:none!important;align-content:flex-start;
@@ -5611,7 +5612,7 @@ function qarcRemoveVertex(o,i){const {W,closed}=plyData(o),arcs=o.info.arcs,drop
 if(document.body.classList.contains('pc')){
   const SWC=['#3ea6ff','#33c27f','#ffa500','#ff6b6b','#b388ff','#e0e0e0'];
   try{PCP.ecol=localStorage.getItem('idcad_pcpe')||BAR.col||'#3ea6ff'}catch(_){PCP.ecol='#3ea6ff'}
-  const edgeW=()=>{const c0=$('chips'),n=c0?c0.querySelectorAll('button:not(.tog):not(.bhid)').length:12,rows=Math.max(1,Math.ceil(n/(BAR.cols||1)));return Math.max(9,Math.round(26-1.2*rows))};
+  const edgeW=()=>{const c0=$('chips'),n=c0?c0.querySelectorAll('button:not(.tog):not(.bhid)').length:12,rows=Math.max(1,Math.ceil(n/(BAR.cols||1)));return Math.max(9,Math.round((document.body.classList.contains('pc')?26:17)-1.2*rows))};
   const hx2rgb=h=>{h=h.replace('#','');return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)].join(',')};
   const st=document.createElement('style');document.head.appendChild(st);
   const css2=()=>{const sw=edgeW();st.textContent=`#pcpr#pcpr{transform:translateX(100%)}#pcpr#pcpr.open{transform:none}
@@ -5814,7 +5815,7 @@ document.addEventListener('click',e=>{if(e.target&&e.target.id==='stRun')selfTes
 /* ===== v3.27.0 ===== */
 {const st=document.createElement('style');st.id='css327';st.textContent=`
 /* ۲: خط فرمان چپ‌به‌راست */
-#cmdl,#cmdl *,#cmdh{direction:ltr!important;text-align:left!important}#cmdh{unicode-bidi:plaintext}
+body.pc #cmdl,body.pc #cmdl *,body.pc #cmdh{direction:ltr!important;text-align:left!important}body.pc #cmdh{unicode-bidi:plaintext}
 /* ۳: کادر عددی شناور کوچک‌تر */
 #numbox.flo{width:150px!important;padding:5px 7px!important;font-size:11px!important;border-radius:12px!important}
 #numbox.flo b{font-size:11px!important}
@@ -5823,8 +5824,8 @@ document.addEventListener('click',e=>{if(e.target&&e.target.id==='stRun')selfTes
 #numbox.flo button{font-size:11px!important;padding:3px 8px!important;min-height:0!important}
 #numbox.flo .nrow{gap:4px!important}
 /* ۵: زبانه‌ها به اندازه‌ی نام */
-#tools button,#sub button{min-width:max-content!important;padding-left:10px!important;padding-right:10px!important;overflow:visible!important;text-overflow:clip!important}
-.tabs button{min-width:max-content!important;white-space:nowrap!important}
+body.pc #tools button,body.pc #sub button{min-width:max-content!important;padding-left:10px!important;padding-right:10px!important;overflow:visible!important;text-overflow:clip!important}
+body.pc .tabs button{min-width:max-content!important;white-space:nowrap!important}
 /* ۷: ردیف رأس‌ها */
 .pvl{display:flex;flex-direction:column;gap:5px}
 .pvr{display:grid;grid-template-columns:20px 1fr 1fr 1fr;gap:4px;align-items:center;padding:2px;border-radius:8px;direction:ltr}
@@ -5833,12 +5834,12 @@ document.addEventListener('click',e=>{if(e.target&&e.target.id==='stRun')selfTes
 .pvr input{width:100%;min-width:0;box-sizing:border-box;font-size:12px;padding:4px 3px;direction:ltr;text-align:left}
 #pcpr select,#pcpr input[type=color]{max-width:100%;box-sizing:border-box}
 /* ۹: پنجره‌ی وسط‌چین بالاتر از زبانه‌ها */
-#sheet{z-index:80!important;align-items:center!important}
-#sheet .box{border-radius:18px!important;max-height:88vh!important}
+body.pc #sheet{z-index:80!important;align-items:center!important}
+body.pc #sheet .box{border-radius:18px!important;max-height:88vh!important}
 #sheetBox .mwf{position:sticky;bottom:-14px;display:flex;gap:8px;justify-content:space-between;margin:12px -14px -14px;padding:10px 14px;background:var(--bar);border-top:1px solid var(--line);border-radius:0 0 18px 18px;z-index:2}
 #sheetBox .mwf button{flex:1;padding:9px 6px;border-radius:12px;font-size:14px}
 #sheetBox .mwx{position:absolute;top:8px;left:10px;border:0;background:transparent;font-size:20px;color:var(--mut);padding:2px 8px}
-#sheet .box{position:relative}
+body.pc #sheet .box{position:relative}
 /* ۱: کارت بازیابی */
 #rcCard{position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:90;width:min(440px,calc(100vw - 20px));box-sizing:border-box;background:var(--bar);border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:0 10px 34px rgba(0,0,0,.55);direction:rtl}
 #rcCard h3{margin:0 24px 6px 0;font-size:15px}
@@ -5854,7 +5855,8 @@ document.addEventListener('click',e=>{if(e.target&&e.target.id==='stRun')selfTes
 #sheetBox h3{text-align:center;font-weight:600}
 `;document.head.appendChild(st)}
 /* ===== ۱: کارت بازیابی ===== */
-function rcCard(h){let c=$('rcCard');if(c)c.remove();c=document.createElement('div');c.id='rcCard';c.innerHTML='<button class="rx" aria-label="بستن">✕</button>'+h;document.body.appendChild(c);
+function rcDone(){const c=$('rcCard');if(c)c.remove();else $('sheet').style.display='none'}
+function rcCard(h){if(!document.body.classList.contains('pc')){openSheet(h);return null}let c=$('rcCard');if(c)c.remove();c=document.createElement('div');c.id='rcCard';c.innerHTML='<button class="rx" aria-label="بستن">✕</button>'+h;document.body.appendChild(c);
   c.querySelector('.rx').onclick=()=>c.remove();return c}
 /* ===== ۳ و ۶: اینتر و فاصله، اسکیپ ===== */
 function numEnter(e,t){const d=$('numbox');if(!d)return;const nf=[...d.querySelectorAll('.nf:not(.lk) input')];e.preventDefault();e.stopPropagation();
@@ -5866,8 +5868,8 @@ numPlace=function(d){const r=cv.getBoundingClientRect();const off=72;let l=r.lef
 {const _nb=numBox;numBox=function(t,f,b){const d=_nb(t,f,b);if(d.classList.contains('flo')){d._tool=tool;d._n=pts.length}return d}}
 setInterval(()=>{const d=$('numbox');if(!d||d.style.display==='none'||!d.classList.contains('flo'))return;
   if(d._tool!==undefined&&(tool!==d._tool||pts.length<d._n||(tool==='sel'||tool==='pan'))){numShut();try{renderPanel();req()}catch(_){}}},250);
-escAct=function(){
-  const pc=document.body.classList.contains('pc');
+{const _ea=escAct;escAct=function(){
+  const pc=document.body.classList.contains('pc');if(!pc)return _ea.apply(this,arguments);
   if(!pc&&$('cmdl').classList.contains('on')){cmdClose();return}
   if($('sheet').style.display==='flex'){mwEsc();return}
   const cp=$('chp');if(cp&&cp.style.display==='block'){cp.style.display='none';return}
@@ -5877,8 +5879,8 @@ escAct=function(){
   numShut();
   if(pts.length||tent){pts=[];tent=null;tentT=null;renderPanel();req();return}
   if(tool!=='sel'&&tool!=='pan'){setTool('sel');return}
-  if(selSet.length){selSet=[];sel=null;renderPanel();req()}};
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const t=e.target;
+  if(selSet.length){selSet=[];sel=null;renderPanel();req()}}}
+document.addEventListener('keydown',e=>{if(e.key!=='Escape'||!document.body.classList.contains('pc'))return;const t=e.target;
   if(!t||!t.tagName||!/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))return;
   if(t.closest&&t.closest('#numbox.flo'))return;
   e.preventDefault();e.stopImmediatePropagation();
@@ -5895,7 +5897,7 @@ document.addEventListener('focusin',e=>{const t=e.target;if(!t||!t.closest)retur
     const [x,y]=w2s(P[i*2],P[i*2+1]);g.save();g.lineWidth=3;g.strokeStyle='#ff4081';g.fillStyle='rgba(255,64,129,.35)';g.beginPath();g.arc(x,y,11,0,7);g.fill();g.stroke();
     g.font='bold 12px sans-serif';g.fillStyle='#ff4081';g.fillText(String(i+1),x+14,y-12);g.restore()}
   /* ۴: پیش‌نمایش جابه‌جایی/کپی */
-  if((tool==='mov'||tool==='cpy')&&pts.length&&a&&a.length>=2&&selSet.length){
+  if(document.body.classList.contains('pc')&&(tool==='mov'||tool==='cpy')&&pts.length&&a&&a.length>=2&&selSet.length){
     const dx=a[a.length-1].x-a[0].x,dy=a[a.length-1].y-a[0].y;if(!dx&&!dy)return;let tot=0;for(const o of selSet)if(o.pts)tot+=o.pts.length;if(tot>30000)return;
     g.save();g.strokeStyle='#33ff99';g.lineWidth=1.5;g.setLineDash([5,3]);g.beginPath();
     for(const o of selSet){if(o.del)continue;if(o.s!==undefined){const q=w2s(o.x+dx,o.y+dy);g.rect(q[0]-4,q[1]-4,8,8);continue}
@@ -5921,7 +5923,7 @@ function mwEnd(){MW.on=false;MW.base=null;const bx=$('sheetBox');bx.classList.re
 function mwEsc(){if(MW.on&&$('sheetBox').classList.contains('mw')){mwRestore(MW.base);mwEnd()}else $('sheet').style.display='none'}
 {const _os=openSheet;openSheet=function(h){const wasOpen=$('sheet').style.display==='flex';const m=MW.flag;MW.flag=false;_os(h);const bx=$('sheetBox');
   if(!wasOpen)MW.on=false;
-  if(m){if(!MW.on){MW.base=mwSnap();MW.on=true}bx.classList.add('mw');
+  if(m&&document.body.classList.contains('pc')){if(!MW.on){MW.base=mwSnap();MW.on=true}bx.classList.add('mw');
     const f=document.createElement('div');f.className='mwf';f.innerHTML='<button type="button" class="pri" data-mw="ok">تأیید</button><button type="button" data-mw="ap">اعمال</button><button type="button" data-mw="no">لغو</button>';bx.appendChild(f);
     const x=document.createElement('button');x.type='button';x.className='mwx';x.dataset.mw='no';x.textContent='✕';x.setAttribute('aria-label','لغو');bx.appendChild(x);
     f.onclick=x.onclick=e=>{const k=e.target.closest('[data-mw]');if(!k)return;const a=k.dataset.mw;
